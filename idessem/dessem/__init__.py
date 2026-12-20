@@ -15,8 +15,11 @@ from .dessemarq import DessemArq  # noqa
 from .dessopc import Dessopc  # noqa
 from .entdados import Entdados  # noqa
 from .hidr import Hidr  # noqa
+from .ilstri import Ilstri  # noqa
+from .infofcf import Infofcf  # noqa
 from .log_inviab import LogInviab  # noqa
 from .log_matriz import LogMatriz  # noqa
+from .mlt import Mlt  # noqa
 from .operuh import Operuh  # noqa
 from .operut import Operut  # noqa
 from .pdo_aval_qmaxusih import PdoAvalQmaxUsih  # noqa
@@ -41,5 +44,9 @@ from .pdo_somflux import PdoSomFlux  # noqa
 from .pdo_term import PdoTerm  # noqa
 from .renovaveis import Renovaveis  # noqa
 from .respot import Respot  # noqa
+from .restseg import Restseg  # noqa
+from .rstlpp import Rstlpp  # noqa
+from .simul import Simul  # noqa
 from .termdat import Term  # noqa
+from .tolperd import Tolperd  # noqa
 from .uch import Uch  # noqa
