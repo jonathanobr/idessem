@@ -54,6 +54,17 @@ from idessem.dessem.modelos.entdados import (
     ACNUMMAQ,
     ACDESVIO,
     ACPOTEFE,
+    ACALTEFE,
+    ACVAZEFE,
+    MT,
+    VM,
+    DF,
+    ME,
+    METACJSIST,
+    METARECEB,
+    METAGTER,
+    PTOPER,
+    TS,
 )
 import pandas as pd  # type: ignore
 from cfinterface.files.registerfile import RegisterFile
@@ -92,6 +103,8 @@ class Entdados(RegisterFile):
         ACNUMMAQ,
         ACDESVIO,
         ACPOTEFE,
+        ACALTEFE,
+        ACVAZEFE,
     ]
 
     REGISTERS = [
@@ -133,6 +146,15 @@ class Entdados(RegisterFile):
         CE,
         MH,
         PE,
+        MT,
+        VM,
+        DF,
+        METACJSIST,
+        METARECEB,
+        METAGTER,
+        ME,
+        PTOPER,
+        TS,
         ACVTFUGA,
         ACVOLMAX,
         ACVOLMIN,
@@ -149,6 +171,8 @@ class Entdados(RegisterFile):
         ACCOFEVA,
         ACNUMMAQ,
         ACPOTEFE,
+        ACALTEFE,
+        ACVAZEFE,
     ]
 
     def __init__(self, data: Any = ...) -> None:
@@ -1466,3 +1490,217 @@ class Entdados(RegisterFile):
             return r
         else:
             return None
+
+    def mt(
+        self,
+        codigo_usina: Optional[int] = None,
+        codigo_unidade: Optional[int] = None,
+        disponivel: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[MT, List[MT], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros de indisponibilidade/manutenção térmica
+        (`MT`) no estudo definido no :class:`Entdados`.
+
+        :param codigo_usina: código da usina termelétrica
+        :type codigo_usina: int | None
+        :param codigo_unidade: código da unidade geradora
+        :type codigo_unidade: int | None
+        :param disponivel: flag de disponibilidade
+        :type disponivel: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`MT` | list[:class:`MT`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            MT,
+            codigo_usina=codigo_usina,
+            codigo_unidade=codigo_unidade,
+            disponivel=disponivel,
+            df=df,
+        )
+
+    def vm(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[VM, List[VM], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros de enchimento de volume morto (`VM`)
+        no estudo definido no :class:`Entdados`.
+
+        :param codigo_usina: código da usina hidrelétrica
+        :type codigo_usina: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`VM` | list[:class:`VM`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(VM, codigo_usina=codigo_usina, df=df)
+
+    def df(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[DF, List[DF], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros de descarga de fundo (`DF`)
+        no estudo definido no :class:`Entdados`.
+
+        :param codigo_usina: código da usina hidrelétrica
+        :type codigo_usina: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`DF` | list[:class:`DF`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(DF, codigo_usina=codigo_usina, df=df)
+
+    def me(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[ME, List[ME], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros de disponibilidade de usinas elevatórias
+        (`ME`) no estudo definido no :class:`Entdados`.
+
+        :param codigo_usina: código da usina elevatória
+        :type codigo_usina: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`ME` | list[:class:`ME`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(ME, codigo_usina=codigo_usina, df=df)
+
+    def meta_cjsist(
+        self,
+        codigo_conjunto: Optional[int] = None,
+        submercado: Optional[str] = None,
+        df: bool = False,
+    ) -> Optional[Union[METACJSIST, List[METACJSIST], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros `META-CJSIST` no estudo definido no
+        :class:`Entdados`.
+
+        :param codigo_conjunto: código do conjunto de usinas
+        :type codigo_conjunto: int | None
+        :param submercado: sigla do submercado
+        :type submercado: str | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`METACJSIST` | list[:class:`METACJSIST`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            METACJSIST,
+            codigo_conjunto=codigo_conjunto,
+            submercado=submercado,
+            df=df,
+        )
+
+    def meta_receb(
+        self,
+        codigo_conjunto: Optional[int] = None,
+        semana: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[METARECEB, List[METARECEB], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros `META-RECEB` no estudo definido no
+        :class:`Entdados`.
+
+        :param codigo_conjunto: código do conjunto
+        :type codigo_conjunto: int | None
+        :param semana: índice da semana operativa
+        :type semana: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`METARECEB` | list[:class:`METARECEB`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            METARECEB,
+            codigo_conjunto=codigo_conjunto,
+            semana=semana,
+            df=df,
+        )
+
+    def meta_gter(
+        self,
+        codigo_usina: Optional[int] = None,
+        semana: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[METAGTER, List[METAGTER], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros `META-GTER` no estudo definido no
+        :class:`Entdados`.
+
+        :param codigo_usina: código da usina térmica
+        :type codigo_usina: int | None
+        :param semana: índice da semana operativa
+        :type semana: int | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`METAGTER` | list[:class:`METAGTER`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            METAGTER,
+            codigo_usina=codigo_usina,
+            semana=semana,
+            df=df,
+        )
+
+    def ptoper(
+        self,
+        tipo_entidade: Optional[str] = None,
+        codigo_entidade: Optional[int] = None,
+        variavel: Optional[str] = None,
+        df: bool = False,
+    ) -> Optional[Union[PTOPER, List[PTOPER], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros `PTOPER` no estudo definido no
+        :class:`Entdados`.
+
+        :param tipo_entidade: tipo da entidade (ex.: `USIT`)
+        :type tipo_entidade: str | None
+        :param codigo_entidade: código identificador da entidade
+        :type codigo_entidade: int | None
+        :param variavel: nome da variável fixada (ex.: `GERA`)
+        :type variavel: str | None
+        :param df: ignorar os filtros e retornar todos os registros como DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`PTOPER` | list[:class:`PTOPER`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            PTOPER,
+            tipo_entidade=tipo_entidade,
+            codigo_entidade=codigo_entidade,
+            variavel=variavel,
+            df=df,
+        )
+
+    @property
+    def ts(self) -> Optional[TS]:
+        """
+        Obtém o (único) registro `TS` que define a tolerância do estudo
+        no :class:`Entdados`.
+
+        :return: Um registro, se existir.
+        :rtype: :class:`TS` | None
+        """
+        r = self.data.get_registers_of_type(TS)
+        if isinstance(r, TS):
+            return r
+        return None

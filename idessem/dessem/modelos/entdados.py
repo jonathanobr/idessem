@@ -5501,6 +5501,914 @@ class CE(_ContratoEnergia):
     IDENTIFIER_DIGITS = 3
 
 
+class MT(Register):
+    """
+    Registro que define indisponibilidade/manutenção programada de
+    unidades geradoras térmicas.
+    """
+
+    IDENTIFIER = "MT "
+    IDENTIFIER_DIGITS = 3
+    LINE = Line(
+        [
+            IntegerField(4, 3),
+            IntegerField(3, 8),
+            StageDateField(starting_position=13, special_day_character="I"),
+            StageDateField(starting_position=21, special_day_character="F"),
+            IntegerField(1, 29),
+        ]
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina termelétrica.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def codigo_unidade(self) -> Optional[int]:
+        """
+        O código da unidade geradora.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[1]
+
+    @codigo_unidade.setter
+    def codigo_unidade(self, u: int) -> None:
+        self.data[1] = u
+
+    @property
+    def dia_inicial(self) -> Optional[Union[str, int]]:
+        """
+        O dia inicial.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[2][0]
+
+    @dia_inicial.setter
+    def dia_inicial(self, n: Union[str, int]) -> None:
+        self.data[2][0] = n
+
+    @property
+    def hora_inicial(self) -> Optional[int]:
+        """
+        A hora inicial.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[2][1]
+
+    @hora_inicial.setter
+    def hora_inicial(self, n: int) -> None:
+        self.data[2][1] = n
+
+    @property
+    def meia_hora_inicial(self) -> Optional[int]:
+        """
+        A meia-hora inicial.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[2][2]
+
+    @meia_hora_inicial.setter
+    def meia_hora_inicial(self, n: int) -> None:
+        self.data[2][2] = n
+
+    @property
+    def dia_final(self) -> Optional[Union[str, int]]:
+        """
+        O dia final.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[3][0]
+
+    @dia_final.setter
+    def dia_final(self, n: Union[str, int]) -> None:
+        self.data[3][0] = n
+
+    @property
+    def hora_final(self) -> Optional[int]:
+        """
+        A hora final.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[3][1]
+
+    @hora_final.setter
+    def hora_final(self, n: int) -> None:
+        self.data[3][1] = n
+
+    @property
+    def meia_hora_final(self) -> Optional[int]:
+        """
+        A meia-hora final.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[3][2]
+
+    @meia_hora_final.setter
+    def meia_hora_final(self, n: int) -> None:
+        self.data[3][2] = n
+
+    @property
+    def disponivel(self) -> Optional[int]:
+        """
+        Flag indicando disponibilidade da unidade (0 = indisponível).
+
+        :return: O flag.
+        :rtype: int | None
+        """
+        return self.data[4]
+
+    @disponivel.setter
+    def disponivel(self, d: int) -> None:
+        self.data[4] = d
+
+
+class _VazaoUhe(Register):
+    """
+    Classe base para registros de vazão associada a UHE (VM e DF).
+    """
+
+    LINE = Line(
+        [
+            IntegerField(4, 3),
+            StageDateField(starting_position=8, special_day_character="I"),
+            StageDateField(starting_position=16, special_day_character="F"),
+            FloatField(10, 24, 2),
+        ]
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina hidrelétrica.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def dia_inicial(self) -> Optional[Union[str, int]]:
+        """
+        O dia inicial.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[1][0]
+
+    @dia_inicial.setter
+    def dia_inicial(self, n: Union[str, int]) -> None:
+        self.data[1][0] = n
+
+    @property
+    def hora_inicial(self) -> Optional[int]:
+        """
+        A hora inicial.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[1][1]
+
+    @hora_inicial.setter
+    def hora_inicial(self, n: int) -> None:
+        self.data[1][1] = n
+
+    @property
+    def meia_hora_inicial(self) -> Optional[int]:
+        """
+        A meia-hora inicial.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[1][2]
+
+    @meia_hora_inicial.setter
+    def meia_hora_inicial(self, n: int) -> None:
+        self.data[1][2] = n
+
+    @property
+    def dia_final(self) -> Optional[Union[str, int]]:
+        """
+        O dia final.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[2][0]
+
+    @dia_final.setter
+    def dia_final(self, n: Union[str, int]) -> None:
+        self.data[2][0] = n
+
+    @property
+    def hora_final(self) -> Optional[int]:
+        """
+        A hora final.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[2][1]
+
+    @hora_final.setter
+    def hora_final(self, n: int) -> None:
+        self.data[2][1] = n
+
+    @property
+    def meia_hora_final(self) -> Optional[int]:
+        """
+        A meia-hora final.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[2][2]
+
+    @meia_hora_final.setter
+    def meia_hora_final(self, n: int) -> None:
+        self.data[2][2] = n
+
+    @property
+    def taxa(self) -> Optional[float]:
+        """
+        A taxa de vazão associada ao registro.
+
+        :return: A taxa.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @taxa.setter
+    def taxa(self, c: float) -> None:
+        self.data[3] = c
+
+
+class VM(_VazaoUhe):
+    """
+    Registro que contém vazões de enchimento de volume morto.
+    """
+
+    IDENTIFIER = "VM "
+    IDENTIFIER_DIGITS = 3
+
+
+class DF(_VazaoUhe):
+    """
+    Registro que contém vazões de descarga de fundo.
+    """
+
+    IDENTIFIER = "DF "
+    IDENTIFIER_DIGITS = 3
+
+
+class ME(Register):
+    """
+    Registro que define disponibilidade de usinas elevatórias.
+    """
+
+    IDENTIFIER = "ME "
+    IDENTIFIER_DIGITS = 3
+    LINE = Line(
+        [
+            IntegerField(4, 3),
+            StageDateField(starting_position=8, special_day_character="I"),
+            StageDateField(starting_position=16, special_day_character="F"),
+            FloatField(10, 24, 2),
+        ]
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina elevatória.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def dia_inicial(self) -> Optional[Union[str, int]]:
+        """
+        O dia inicial.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[1][0]
+
+    @dia_inicial.setter
+    def dia_inicial(self, n: Union[str, int]) -> None:
+        self.data[1][0] = n
+
+    @property
+    def hora_inicial(self) -> Optional[int]:
+        """
+        A hora inicial.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[1][1]
+
+    @hora_inicial.setter
+    def hora_inicial(self, n: int) -> None:
+        self.data[1][1] = n
+
+    @property
+    def meia_hora_inicial(self) -> Optional[int]:
+        """
+        A meia-hora inicial.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[1][2]
+
+    @meia_hora_inicial.setter
+    def meia_hora_inicial(self, n: int) -> None:
+        self.data[1][2] = n
+
+    @property
+    def dia_final(self) -> Optional[Union[str, int]]:
+        """
+        O dia final.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[2][0]
+
+    @dia_final.setter
+    def dia_final(self, n: Union[str, int]) -> None:
+        self.data[2][0] = n
+
+    @property
+    def hora_final(self) -> Optional[int]:
+        """
+        A hora final.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[2][1]
+
+    @hora_final.setter
+    def hora_final(self, n: int) -> None:
+        self.data[2][1] = n
+
+    @property
+    def meia_hora_final(self) -> Optional[int]:
+        """
+        A meia-hora final.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[2][2]
+
+    @meia_hora_final.setter
+    def meia_hora_final(self, n: int) -> None:
+        self.data[2][2] = n
+
+    @property
+    def disponibilidade(self) -> Optional[float]:
+        """
+        A disponibilidade da usina elevatória.
+
+        :return: A disponibilidade.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @disponibilidade.setter
+    def disponibilidade(self, v: float) -> None:
+        self.data[3] = v
+
+
+class METACJSIST(Register):
+    """
+    Registro `META-CJSIST` (ou `META CJSIST`) que associa um conjunto
+    de usinas a um submercado para metas operativas.
+    """
+
+    IDENTIFIER = r"META[- ]CJSIST"
+    IDENTIFIER_DIGITS = 11
+    LINE = Line(
+        [
+            IntegerField(3, 14),
+            LiteralField(2, 18),
+        ]
+    )
+
+    def write(
+        self, file: IO[Any], storage: str = "", *args: Any, **kwargs: Any
+    ) -> bool:
+        line = str(self.__class__.LINE.write(self.data))
+        file.write("META-CJSIST" + line[11:])
+        return True
+
+    @property
+    def codigo_conjunto(self) -> Optional[int]:
+        """
+        O código do conjunto de usinas.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_conjunto.setter
+    def codigo_conjunto(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def submercado(self) -> Optional[str]:
+        """
+        A sigla do submercado.
+
+        :return: O submercado.
+        :rtype: str | None
+        """
+        return self.data[1]
+
+    @submercado.setter
+    def submercado(self, s: str) -> None:
+        self.data[1] = s
+
+
+class _MetaOperativa(Register):
+    """
+    Classe base para registros `META-RECEB` e `META-GTER`.
+    """
+
+    LINE = Line(
+        [
+            IntegerField(3, 14),
+            LiteralField(2, 19),
+            IntegerField(1, 22),
+            FloatField(10, 24, 2),
+            FloatField(10, 34, 2),
+            FloatField(10, 44, 2),
+        ]
+    )
+
+    @property
+    def tipo_acoplamento(self) -> Optional[str]:
+        """
+        O tipo de acoplamento da meta operativa.
+
+        :return: O tipo.
+        :rtype: str | None
+        """
+        return self.data[1]
+
+    @tipo_acoplamento.setter
+    def tipo_acoplamento(self, t: str) -> None:
+        self.data[1] = t
+
+    @property
+    def semana(self) -> Optional[int]:
+        """
+        O índice da semana operativa.
+
+        :return: A semana.
+        :rtype: int | None
+        """
+        return self.data[2]
+
+    @semana.setter
+    def semana(self, s: int) -> None:
+        self.data[2] = s
+
+    @property
+    def meta(self) -> Optional[float]:
+        """
+        O valor da meta operativa.
+
+        :return: O valor da meta.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @meta.setter
+    def meta(self, v: float) -> None:
+        self.data[3] = v
+
+    @property
+    def tolerancia_absoluta(self) -> Optional[float]:
+        """
+        A tolerância absoluta da meta.
+
+        :return: A tolerância absoluta.
+        :rtype: float | None
+        """
+        return self.data[4]
+
+    @tolerancia_absoluta.setter
+    def tolerancia_absoluta(self, v: float) -> None:
+        self.data[4] = v
+
+    @property
+    def tolerancia_percentual(self) -> Optional[float]:
+        """
+        A tolerância percentual da meta.
+
+        :return: A tolerância percentual.
+        :rtype: float | None
+        """
+        return self.data[5]
+
+    @tolerancia_percentual.setter
+    def tolerancia_percentual(self, v: float) -> None:
+        self.data[5] = v
+
+
+class METARECEB(_MetaOperativa):
+    """
+    Registro `META-RECEB` (ou `META RECEB`) de metas de recebimento.
+    """
+
+    IDENTIFIER = r"META[- ]RECEB"
+    IDENTIFIER_DIGITS = 10
+
+    def write(
+        self, file: IO[Any], storage: str = "", *args: Any, **kwargs: Any
+    ) -> bool:
+        line = str(self.__class__.LINE.write(self.data))
+        file.write("META-RECEB" + line[10:])
+        return True
+
+    @property
+    def codigo_conjunto(self) -> Optional[int]:
+        """
+        O código do conjunto.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_conjunto.setter
+    def codigo_conjunto(self, c: int) -> None:
+        self.data[0] = c
+
+
+class METAGTER(_MetaOperativa):
+    """
+    Registro `META-GTER` (ou `META GTER`) de metas de geração térmica.
+    """
+
+    IDENTIFIER = r"META[- ]GTER"
+    IDENTIFIER_DIGITS = 9
+
+    def write(
+        self, file: IO[Any], storage: str = "", *args: Any, **kwargs: Any
+    ) -> bool:
+        line = str(self.__class__.LINE.write(self.data))
+        file.write("META-GTER" + line[9:])
+        return True
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina térmica.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+
+class PTOPER(Register):
+    """
+    Registro que fixa o ponto de operação de entidades (ex.: usinas térmicas).
+    """
+
+    IDENTIFIER = "PTOPER"
+    IDENTIFIER_DIGITS = 6
+    LINE = Line(
+        [
+            LiteralField(6, 7),
+            IntegerField(4, 13),
+            LiteralField(6, 18),
+            StageDateField(starting_position=25, special_day_character="I"),
+            StageDateField(starting_position=33, special_day_character="F"),
+            FloatField(10, 41, 2),
+        ]
+    )
+
+    @property
+    def tipo_entidade(self) -> Optional[str]:
+        """
+        O tipo da entidade (ex.: `USIT`).
+
+        :return: O tipo da entidade.
+        :rtype: str | None
+        """
+        return self.data[0]
+
+    @tipo_entidade.setter
+    def tipo_entidade(self, t: str) -> None:
+        self.data[0] = t
+
+    @property
+    def codigo_entidade(self) -> Optional[int]:
+        """
+        O código identificador da entidade.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[1]
+
+    @codigo_entidade.setter
+    def codigo_entidade(self, c: int) -> None:
+        self.data[1] = c
+
+    @property
+    def variavel(self) -> Optional[str]:
+        """
+        O nome da variável fixada (ex.: `GERA`).
+
+        :return: A variável.
+        :rtype: str | None
+        """
+        return self.data[2]
+
+    @variavel.setter
+    def variavel(self, v: str) -> None:
+        self.data[2] = v
+
+    @property
+    def dia_inicial(self) -> Optional[Union[str, int]]:
+        """
+        O dia inicial.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[3][0]
+
+    @dia_inicial.setter
+    def dia_inicial(self, n: Union[str, int]) -> None:
+        self.data[3][0] = n
+
+    @property
+    def hora_inicial(self) -> Optional[int]:
+        """
+        A hora inicial.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[3][1]
+
+    @hora_inicial.setter
+    def hora_inicial(self, n: int) -> None:
+        self.data[3][1] = n
+
+    @property
+    def meia_hora_inicial(self) -> Optional[int]:
+        """
+        A meia-hora inicial.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[3][2]
+
+    @meia_hora_inicial.setter
+    def meia_hora_inicial(self, n: int) -> None:
+        self.data[3][2] = n
+
+    @property
+    def dia_final(self) -> Optional[Union[str, int]]:
+        """
+        O dia final.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[4][0]
+
+    @dia_final.setter
+    def dia_final(self, n: Union[str, int]) -> None:
+        self.data[4][0] = n
+
+    @property
+    def hora_final(self) -> Optional[int]:
+        """
+        A hora final.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[4][1]
+
+    @hora_final.setter
+    def hora_final(self, n: int) -> None:
+        self.data[4][1] = n
+
+    @property
+    def meia_hora_final(self) -> Optional[int]:
+        """
+        A meia-hora final.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[4][2]
+
+    @meia_hora_final.setter
+    def meia_hora_final(self, n: int) -> None:
+        self.data[4][2] = n
+
+    @property
+    def valor(self) -> Optional[float]:
+        """
+        O valor fixado para a variável.
+
+        :return: O valor.
+        :rtype: float | None
+        """
+        return self.data[5]
+
+    @valor.setter
+    def valor(self, v: float) -> None:
+        self.data[5] = v
+
+
+class TS(Register):
+    """
+    Registro que define a tolerância do problema (`TS`).
+    """
+
+    IDENTIFIER = "TS "
+    IDENTIFIER_DIGITS = 3
+    LINE = Line([FloatField(10, 3, 6)])
+
+    @property
+    def tolerancia(self) -> Optional[float]:
+        """
+        O valor da tolerância.
+
+        :return: A tolerância.
+        :rtype: float | None
+        """
+        return self.data[0]
+
+    @tolerancia.setter
+    def tolerancia(self, t: float) -> None:
+        self.data[0] = t
+
+
+class ACALTEFE(Register):
+    """
+    Registro AC específico para alteração da altura efetiva
+    das máquinas de um conjunto.
+    """
+
+    IDENTIFIER = r"AC  ([\d ]{1,3})  ALTEFE"
+    IDENTIFIER_DIGITS = 15
+    LINE = Line(
+        [
+            IntegerField(3, 4),
+            IntegerField(5, 19),
+            FloatField(10, 24, 2),
+        ]
+    )
+
+    def write(
+        self, file: IO[Any], storage: str = "", *args: Any, **kwargs: Any
+    ) -> bool:
+        line = self.__class__.LINE.write(self.data)
+        line = (
+            self.__class__.IDENTIFIER[:2]  # type: ignore
+            + line[2:9]
+            + self.__class__.IDENTIFIER[18:]
+            + line[15:]
+        )
+        file.write(line)
+        return True
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, u: int) -> None:
+        self.data[0] = u
+
+    @property
+    def conjunto(self) -> Optional[int]:
+        return self.data[1]
+
+    @conjunto.setter
+    def conjunto(self, c: int) -> None:
+        self.data[1] = c
+
+    @property
+    def altura_efetiva(self) -> Optional[float]:
+        return self.data[2]
+
+    @altura_efetiva.setter
+    def altura_efetiva(self, a: float) -> None:
+        self.data[2] = a
+
+
+class ACVAZEFE(Register):
+    """
+    Registro AC específico para alteração da vazão efetiva
+    das máquinas de um conjunto.
+    """
+
+    IDENTIFIER = r"AC  ([\d ]{1,3})  VAZEFE"
+    IDENTIFIER_DIGITS = 15
+    LINE = Line(
+        [
+            IntegerField(3, 4),
+            IntegerField(5, 19),
+            FloatField(10, 24, 2),
+        ]
+    )
+
+    def write(
+        self, file: IO[Any], storage: str = "", *args: Any, **kwargs: Any
+    ) -> bool:
+        line = self.__class__.LINE.write(self.data)
+        line = (
+            self.__class__.IDENTIFIER[:2]  # type: ignore
+            + line[2:9]
+            + self.__class__.IDENTIFIER[18:]
+            + line[15:]
+        )
+        file.write(line)
+        return True
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, u: int) -> None:
+        self.data[0] = u
+
+    @property
+    def conjunto(self) -> Optional[int]:
+        return self.data[1]
+
+    @conjunto.setter
+    def conjunto(self, c: int) -> None:
+        self.data[1] = c
+
+    @property
+    def vazao_efetiva(self) -> Optional[float]:
+        return self.data[2]
+
+    @vazao_efetiva.setter
+    def vazao_efetiva(self, v: float) -> None:
+        self.data[2] = v
+
+
 class MH(Register):
     """
     Registro que contém as manutenções programadas das unidades

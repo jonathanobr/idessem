@@ -56,6 +56,17 @@ from idessem.dessem.modelos.entdados import (
     ACNUMMAQ,
     ACPOTEFE,
     ACDESVIO,
+    ACALTEFE,
+    ACVAZEFE,
+    MT,
+    VM,
+    DF,
+    ME,
+    METACJSIST,
+    METARECEB,
+    METAGTER,
+    PTOPER,
+    TS,
 )
 from idessem.dessem.entdados import Entdados
 from tests.mocks.mock_open import mock_open
@@ -2021,6 +2032,15 @@ def test_campos_nao_encontrados_entdados():
     assert d.ce() is None
     assert d.mh() is None
     assert d.pe is None
+    assert d.mt() is None
+    assert d.vm() is None
+    assert d.df() is None
+    assert d.me() is None
+    assert d.meta_cjsist() is None
+    assert d.meta_receb() is None
+    assert d.meta_gter() is None
+    assert d.ptoper() is None
+    assert d.ts is None
 
 
 def test_campos_encontrados_entdados():
@@ -2145,10 +2165,76 @@ def test_entdados_re_familia_4_digitos_roundtrip():
     ft = d1.ft(codigo_restricao=1001)
     assert isinstance(ft, FT) and ft.codigo_usina == 1002
     assert d1.fi(codigo_restricao=1001) is not None
+    assert d1.fe(codigo_restricao=1001) is not None
     fe = d1.fe(codigo_restricao=1001)
     assert isinstance(fe, FE) and fe.codigo_contrato == 1003
     assert d1.fr(codigo_restricao=1001) is not None
     assert d1.fc(codigo_restricao=1001) is not None
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Entdados.read(buf.getvalue())
+    assert d1 == d2
+
+
+def test_entdados_novos_registros_pr06_roundtrip():
+    conteudo = (
+        "MT   12   1  14  0 0 F       0\n"
+        "VM   34 I       F            15.50\n"
+        "DF   66 14  0 0 15  0 0     120.25\n"
+        "ME    1 I       F           160.00\n"
+        "META-CJSIST     1 SE\n"
+        "META CJSIST     2 NE\n"
+        "META-RECEB      1  SE 1    1500.00     50.00      5.00\n"
+        "META RECEB      2  NE 2     800.00     25.00      3.00\n"
+        "META-GTER      12  NE 2     300.50     10.00      2.50\n"
+        "META GTER      15  SE 1     450.00     15.00      4.00\n"
+        "PTOPER USIT    12 GERA   14  0 0 F           250.75\n"
+        "TS   0.000100\n"
+        "AC  287  ALTEFE        3     45.25\n"
+        "AC  287  VAZEFE        3    565.00\n"
+    )
+    d1 = Entdados.read(conteudo)
+
+    mt = d1.mt(codigo_usina=12, codigo_unidade=1)
+    assert isinstance(mt, MT) and mt.disponivel == 0
+
+    vm = d1.vm(codigo_usina=34)
+    assert isinstance(vm, VM) and vm.taxa == 15.50
+    assert vm.dia_inicial == "I" and vm.dia_final == "F"
+
+    df_reg = d1.df(codigo_usina=66)
+    assert isinstance(df_reg, DF) and df_reg.taxa == 120.25
+
+    me = d1.me(codigo_usina=1)
+    assert isinstance(me, ME) and me.disponibilidade == 160.00
+
+    mc1 = d1.meta_cjsist(codigo_conjunto=1)
+    mc2 = d1.meta_cjsist(codigo_conjunto=2)
+    assert isinstance(mc1, METACJSIST) and mc1.submercado == "SE"
+    assert isinstance(mc2, METACJSIST) and mc2.submercado == "NE"
+
+    mr1 = d1.meta_receb(codigo_conjunto=1)
+    mr2 = d1.meta_receb(codigo_conjunto=2)
+    assert isinstance(mr1, METARECEB) and mr1.meta == 1500.00
+    assert isinstance(mr2, METARECEB) and mr2.tolerancia_percentual == 3.00
+
+    mg1 = d1.meta_gter(codigo_usina=12)
+    mg2 = d1.meta_gter(codigo_usina=15)
+    assert isinstance(mg1, METAGTER) and mg1.meta == 300.50
+    assert isinstance(mg2, METAGTER) and mg2.tolerancia_absoluta == 15.00
+
+    pt = d1.ptoper(tipo_entidade="USIT", codigo_entidade=12)
+    assert isinstance(pt, PTOPER) and pt.variavel == "GERA"
+    assert pt.valor == 250.75
+
+    ts = d1.ts
+    assert isinstance(ts, TS) and ts.tolerancia == 0.0001
+
+    ac_alt = d1.ac(287, modificacao=ACALTEFE)
+    ac_vaz = d1.ac(287, modificacao=ACVAZEFE)
+    assert isinstance(ac_alt, ACALTEFE) and ac_alt.altura_efetiva == 45.25
+    assert isinstance(ac_vaz, ACVAZEFE) and ac_vaz.vazao_efetiva == 565.00
+
     buf = io.StringIO()
     d1.write(buf)
     d2 = Entdados.read(buf.getvalue())
