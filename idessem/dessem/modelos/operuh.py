@@ -142,7 +142,7 @@ class ELEM(Register):
             IntegerField(size=3, starting_position=20),
             LiteralField(size=12, starting_position=25),
             IntegerField(size=2, starting_position=40),
-            FloatField(size=5, starting_position=43, decimal_digits=2),
+            FloatField(size=6, starting_position=43, decimal_digits=2),
         ]
     )
 
@@ -544,3 +544,76 @@ class VAR(Register):
     @rampa_maxima_acrescimo_absoluta.setter
     def rampa_maxima_acrescimo_absoluta(self, lim: float) -> None:
         self.data[6] = lim
+
+
+class COND(Register):
+    """
+    Registro que define restrições hidráulicas condicionais (`OPERUH COND`).
+    """
+
+    IDENTIFIER = "OPERUH COND  "
+    IDENTIFIER_DIGITS = 13
+    LINE = Line(
+        [
+            IntegerField(size=5, starting_position=14),
+            FloatField(size=10, starting_position=20, decimal_digits=2),
+            IntegerField(size=5, starting_position=31),
+            FloatField(size=10, starting_position=37, decimal_digits=2),
+        ]
+    )
+
+    @property
+    def codigo_restricao_controlada(self) -> Optional[int]:
+        """
+        O código da restrição hidráulica controlada.
+
+        :return: O código da restrição controlada.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_restricao_controlada.setter
+    def codigo_restricao_controlada(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def delta_x(self) -> Optional[float]:
+        """
+        O valor `DELTAX` associado à restrição controlada.
+
+        :return: O valor de `DELTAX`.
+        :rtype: float | None
+        """
+        return self.data[1]
+
+    @delta_x.setter
+    def delta_x(self, v: float) -> None:
+        self.data[1] = v
+
+    @property
+    def codigo_restricao_controladora(self) -> Optional[int]:
+        """
+        O código da restrição hidráulica controladora.
+
+        :return: O código da restrição controladora.
+        :rtype: int | None
+        """
+        return self.data[2]
+
+    @codigo_restricao_controladora.setter
+    def codigo_restricao_controladora(self, c: int) -> None:
+        self.data[2] = c
+
+    @property
+    def delta_y(self) -> Optional[float]:
+        """
+        O valor `DELTAY` associado à restrição controladora.
+
+        :return: O valor de `DELTAY`.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @delta_y.setter
+    def delta_y(self, v: float) -> None:
+        self.data[3] = v

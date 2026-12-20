@@ -1,6 +1,7 @@
+import io
 from unittest.mock import MagicMock, patch
 
-from idessem.dessem.modelos.operuh import ELEM, LIM, REST, VAR
+from idessem.dessem.modelos.operuh import COND, ELEM, LIM, REST, VAR
 from idessem.dessem.operuh import Operuh
 from tests.mocks.arquivos.operuh import (
     MockELEM,
@@ -166,6 +167,7 @@ def test_campos_nao_encontrados_operuh():
     assert d.elem() is None
     assert d.lim() is None
     assert d.var() is None
+    assert d.cond() is None
 
 
 def test_campos_encontrados_operuh():
@@ -212,3 +214,28 @@ def test_leitura_escrita_operuh():
     with patch("builtins.open", m_releitura):
         d2 = Operuh.read("./tests/mocks/arquivos/operuh.py")
         assert d1 == d2
+
+
+def test_operuh_cond_e_elem_coef6_roundtrip():
+    conteudo = (
+        "OPERUH ELEM   00970 228  COLIDER         3 -10.25\n"
+        "OPERUH COND   00100      15.50 00200     -25.75\n"
+    )
+    d1 = Operuh.read(conteudo)
+
+    elem = d1.elem(codigo_restricao=970)
+    assert isinstance(elem, ELEM)
+    assert elem.coeficiente == -10.25
+
+    cond = d1.cond(
+        codigo_restricao_controlada=100,
+        codigo_restricao_controladora=200,
+    )
+    assert isinstance(cond, COND)
+    assert cond.delta_x == 15.50
+    assert cond.delta_y == -25.75
+
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Operuh.read(buf.getvalue())
+    assert d1 == d2

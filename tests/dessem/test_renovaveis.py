@@ -1,8 +1,17 @@
+import io
+
 from idessem.dessem.modelos.renovaveis import (
+    ARMAZENAMENTOCAD,
+    ARMAZENAMENTOINIC,
+    ARMAZENAMENTOLIMITES,
     EOLICA,
     EOLICABARRA,
     EOLICASUBM,
     EOLICAGERACAO,
+    SOLAR,
+    SOLARBARRA,
+    SOLARSUBM,
+    SOLARGERACAO,
 )
 from idessem.dessem.renovaveis import Renovaveis
 from tests.mocks.mock_open import mock_open
@@ -128,6 +137,13 @@ def test_campos_nao_encontrados_renovaveis():
     assert d.eolicabarra() is None
     assert d.eolicasubm() is None
     assert d.eolica_geracao() is None
+    assert d.solar() is None
+    assert d.solarbarra() is None
+    assert d.solarsubm() is None
+    assert d.solar_geracao() is None
+    assert d.armazenamento_cad() is None
+    assert d.armazenamento_inic() is None
+    assert d.armazenamento_limites() is None
 
 
 def test_campos_encontrados_renovaveis():
@@ -173,3 +189,88 @@ def test_leitura_escrita_renovaveis():
     with patch("builtins.open", m_releitura):
         d2 = Renovaveis.read(ARQ_TESTE)
         assert d1 == d2
+
+
+def test_renovaveis_eolica_marcadores_i_f_roundtrip():
+    conteudo = "EOLICA-GERACAO ;    1 ;I ;;;F ;;;     12.50 ;\n"
+    d1 = Renovaveis.read(conteudo)
+    reg = d1.eolica_geracao(codigo_usina=1)
+    assert isinstance(reg, EOLICAGERACAO)
+    assert reg.dia_inicio == "I"
+    assert reg.hora_inicio is None
+    assert reg.meia_hora_inicio is None
+    assert reg.dia_fim == "F"
+    assert reg.hora_fim is None
+    assert reg.meia_hora_fim is None
+    assert reg.geracao == 12.50
+
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Renovaveis.read(buf.getvalue())
+    assert d1 == d2
+
+
+def test_renovaveis_solar_e_armazenamento_roundtrip():
+    conteudo_solar = (
+        "SOLAR ;   10 ;UFV TESTE ;    120.50 ;      0.85 ;1;\n"
+        "SOLARBARRA ;   10 ;00409 ;\n"
+        "SOLARSUBM ;   10 ;NE ;\n"
+        "SOLAR-GERACAO ;   10 ;I ;;;F ;;;     55.25 ;\n"
+    )
+    ds1 = Renovaveis.read(conteudo_solar)
+    assert ds1.eolica() is None
+    assert ds1.eolicabarra() is None
+    assert ds1.eolicasubm() is None
+    assert ds1.eolica_geracao() is None
+
+    s = ds1.solar(codigo_usina=10)
+    assert isinstance(s, SOLAR)
+    assert s.potencia_maxima == 120.50
+    assert s.fator_capacidade == 0.85
+    assert s.constrained_off == 1
+
+    sb = ds1.solarbarra(codigo_usina=10)
+    assert isinstance(sb, SOLARBARRA) and sb.codigo_barra == 409
+    ss = ds1.solarsubm(codigo_usina=10)
+    assert isinstance(ss, SOLARSUBM) and ss.submercado == "NE"
+    sg = ds1.solar_geracao(codigo_usina=10)
+    assert isinstance(sg, SOLARGERACAO)
+    assert sg.dia_inicio == "I" and sg.dia_fim == "F"
+    assert sg.geracao == 55.25
+
+    buf_s = io.StringIO()
+    ds1.write(buf_s)
+    ds2 = Renovaveis.read(buf_s.getvalue())
+    assert ds1 == ds2
+
+    conteudo_bess = (
+        "ARMAZENAMENTO-CAD ;    1 ;BESS_TESTE ;    200.00 ;     50.00 ;"
+        "     50.00 ;      0.92 ;00286 ;SE ;\n"
+        "ARMAZENAMENTO-INIC ;    1 ;     50.00 ;\n"
+        "ARMAZENAMENTO-LIMITES ;    1 ; 1 ;I ;;;F ;;;     20.00 ;"
+        "    180.00 ;\n"
+    )
+    db1 = Renovaveis.read(conteudo_bess)
+    cad = db1.armazenamento_cad(codigo_bateria=1)
+    assert isinstance(cad, ARMAZENAMENTOCAD)
+    assert cad.capacidade_armazenamento == 200.00
+    assert cad.potencia_carga == 50.00
+    assert cad.potencia_descarga == 50.00
+    assert cad.eficiencia_descarga == 0.92
+    assert cad.codigo_barra == 286
+    assert cad.submercado == "SE"
+
+    inic = db1.armazenamento_inic(codigo_bateria=1)
+    assert isinstance(inic, ARMAZENAMENTOINIC)
+    assert inic.estado_carga_inicial == 50.00
+
+    lim = db1.armazenamento_limites(codigo_bateria=1, tipo_limite=1)
+    assert isinstance(lim, ARMAZENAMENTOLIMITES)
+    assert lim.dia_inicio == "I" and lim.dia_fim == "F"
+    assert lim.limite_inferior == 20.00
+    assert lim.limite_superior == 180.00
+
+    buf_b = io.StringIO()
+    db1.write(buf_b)
+    db2 = Renovaveis.read(buf_b.getvalue())
+    assert db1 == db2

@@ -3,7 +3,7 @@ from typing import Any, List, Optional, Type, TypeVar, Union
 import pandas as pd  # type: ignore
 from cfinterface.files.registerfile import RegisterFile
 
-from idessem.dessem.modelos.operuh import ELEM, LIM, REST, VAR
+from idessem.dessem.modelos.operuh import COND, ELEM, LIM, REST, VAR
 from cfinterface.components.register import Register
 
 
@@ -25,6 +25,7 @@ class Operuh(RegisterFile):
         ELEM,
         LIM,
         VAR,
+        COND,
     ]
 
     def __init__(self, data: Any = ...) -> None:
@@ -214,5 +215,33 @@ class Operuh(RegisterFile):
             dia_final=dia_final,
             hora_final=hora_final,
             meia_hora_final=meia_hora_final,
+            df=df,
+        )
+
+    def cond(
+        self,
+        codigo_restricao_controlada: Optional[int] = None,
+        codigo_restricao_controladora: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[Union[COND, List[COND], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros de restrições hidráulicas condicionais
+        (`OPERUH COND`) existentes no estudo descrito pelo :class:`Operuh`.
+
+        :param codigo_restricao_controlada: código da restrição controlada
+        :type codigo_restricao_controlada: int | None
+        :param codigo_restricao_controladora: código da restrição controladora
+        :type codigo_restricao_controladora: int | None
+        :param df: ignorar os filtros e retornar
+            todos os dados de registros como um DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`COND` | list[:class:`COND`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            COND,
+            codigo_restricao_controlada=codigo_restricao_controlada,
+            codigo_restricao_controladora=codigo_restricao_controladora,
             df=df,
         )
