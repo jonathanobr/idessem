@@ -4048,11 +4048,11 @@ class RE(Register):
     Registro que contém os cadastros de restrições elétricas.
     """
 
-    IDENTIFIER = "RE  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "RE "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=9, special_day_character="I"),
             StageDateField(starting_position=17, special_day_character="F"),
         ]
@@ -4165,11 +4165,11 @@ class LU(Register):
 
     """
 
-    IDENTIFIER = "LU  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "LU "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=8, special_day_character="I"),
             StageDateField(starting_position=16, special_day_character="F"),
             FloatField(10, 24, 1),
@@ -4312,14 +4312,14 @@ class FH(Register):
     nas restrições elétricas.
     """
 
-    IDENTIFIER = "FH  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FH "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=8, special_day_character="I"),
             StageDateField(starting_position=16, special_day_character="F"),
-            IntegerField(3, 24),
+            IntegerField(4, 23),
             IntegerField(2, 28),
             FloatField(10, 34, 7),
         ]
@@ -4474,14 +4474,14 @@ class FT(Register):
     nas restrições elétricas.
     """
 
-    IDENTIFIER = "FT  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FT "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=8, special_day_character="I"),
             StageDateField(starting_position=16, special_day_character="F"),
-            IntegerField(3, 24),
+            IntegerField(4, 23),
             FloatField(10, 34, 7),
         ]
     )
@@ -4621,11 +4621,11 @@ class FI(Register):
     entre os subsistemas associados à restrição elétrica.
     """
 
-    IDENTIFIER = "FI  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FI "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=8, special_day_character="I"),
             StageDateField(starting_position=16, special_day_character="F"),
             LiteralField(2, 24),
@@ -4784,14 +4784,14 @@ class FE(Register):
     nas restrições elétricas.
     """
 
-    IDENTIFIER = "FE  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FE "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=8, special_day_character="I"),
             StageDateField(starting_position=16, special_day_character="F"),
-            IntegerField(3, 24),
+            IntegerField(4, 23),
             FloatField(10, 34, 7),
         ]
     )
@@ -4931,11 +4931,11 @@ class FR(Register):
     fontes renováveis eólicas nas restrições elétricas.
     """
 
-    IDENTIFIER = "FR  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FR "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=10, special_day_character="I"),
             StageDateField(starting_position=18, special_day_character="F"),
             IntegerField(5, 26),
@@ -5078,11 +5078,11 @@ class FC(Register):
     demandas/cargas especiais nas restrições elétricas.
     """
 
-    IDENTIFIER = "FC  "
-    IDENTIFIER_DIGITS = 4
+    IDENTIFIER = "FC "
+    IDENTIFIER_DIGITS = 3
     LINE = Line(
         [
-            IntegerField(3, 4),
+            IntegerField(4, 3),
             StageDateField(starting_position=10, special_day_character="I"),
             StageDateField(starting_position=18, special_day_character="F"),
             IntegerField(3, 26),
@@ -5220,56 +5220,285 @@ class FC(Register):
         self.data[4] = f
 
 
-class CI(Register):
+class _ContratoEnergia(Register):
+    """
+    Classe base para os registros de contratos de importação (CI)
+    e exportação (CE) de energia.
+    """
+
+    LINE = Line(
+        [
+            IntegerField(3, 3),
+            LiteralField(10, 7),
+            IntegerField(5, 18),
+            IntegerField(1, 23),
+            StageDateField(starting_position=25, special_day_character="I"),
+            StageDateField(starting_position=33, special_day_character="F"),
+            IntegerField(1, 41),
+            FloatField(10, 43, 2),
+            FloatField(10, 53, 2),
+            FloatField(10, 63, 2),
+            FloatField(10, 73, 2),
+            IntegerField(1, 85),
+            FloatField(10, 88, 2),
+        ]
+    )
+
+    @property
+    def codigo_contrato(self) -> Optional[int]:
+        """
+        O código identificador do contrato.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_contrato.setter
+    def codigo_contrato(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def nome_contrato(self) -> Optional[str]:
+        """
+        O nome do contrato.
+
+        :return: O nome.
+        :rtype: str | None
+        """
+        return self.data[1]
+
+    @nome_contrato.setter
+    def nome_contrato(self, n: str) -> None:
+        self.data[1] = n
+
+    @property
+    def codigo_submercado_ou_barra(self) -> Optional[int]:
+        """
+        O código do submercado ou barra onde o contrato é modelado.
+
+        :return: O código.
+        :rtype: int | None
+        """
+        return self.data[2]
+
+    @codigo_submercado_ou_barra.setter
+    def codigo_submercado_ou_barra(self, c: int) -> None:
+        self.data[2] = c
+
+    @property
+    def tipo_localizacao(self) -> Optional[int]:
+        """
+        O flag que indica o tipo de localização (submercado ou barra).
+
+        :return: O tipo.
+        :rtype: int | None
+        """
+        return self.data[3]
+
+    @tipo_localizacao.setter
+    def tipo_localizacao(self, t: int) -> None:
+        self.data[3] = t
+
+    @property
+    def dia_inicial(self) -> Optional[Union[str, int]]:
+        """
+        O dia inicial.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[4][0]
+
+    @dia_inicial.setter
+    def dia_inicial(self, n: Union[str, int]) -> None:
+        self.data[4][0] = n
+
+    @property
+    def hora_inicial(self) -> Optional[int]:
+        """
+        A hora inicial.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[4][1]
+
+    @hora_inicial.setter
+    def hora_inicial(self, n: int) -> None:
+        self.data[4][1] = n
+
+    @property
+    def meia_hora_inicial(self) -> Optional[int]:
+        """
+        A meia-hora inicial.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[4][2]
+
+    @meia_hora_inicial.setter
+    def meia_hora_inicial(self, n: int) -> None:
+        self.data[4][2] = n
+
+    @property
+    def dia_final(self) -> Optional[Union[str, int]]:
+        """
+        O dia final.
+
+        :return: O dia.
+        :rtype: str | int | None
+        """
+        return self.data[5][0]
+
+    @dia_final.setter
+    def dia_final(self, n: Union[str, int]) -> None:
+        self.data[5][0] = n
+
+    @property
+    def hora_final(self) -> Optional[int]:
+        """
+        A hora final.
+
+        :return: A hora.
+        :rtype: int | None
+        """
+        return self.data[5][1]
+
+    @hora_final.setter
+    def hora_final(self, n: int) -> None:
+        self.data[5][1] = n
+
+    @property
+    def meia_hora_final(self) -> Optional[int]:
+        """
+        A meia-hora final.
+
+        :return: A meia-hora.
+        :rtype: int | None
+        """
+        return self.data[5][2]
+
+    @meia_hora_final.setter
+    def meia_hora_final(self, n: int) -> None:
+        self.data[5][2] = n
+
+    @property
+    def flag_rampa(self) -> Optional[int]:
+        """
+        O flag para consideração de restrição de rampa no contrato.
+
+        :return: O flag.
+        :rtype: int | None
+        """
+        return self.data[6]
+
+    @flag_rampa.setter
+    def flag_rampa(self, f: int) -> None:
+        self.data[6] = f
+
+    @property
+    def limite_inferior(self) -> Optional[float]:
+        """
+        O limite inferior de energia/potência do contrato.
+
+        :return: O limite inferior.
+        :rtype: float | None
+        """
+        return self.data[7]
+
+    @limite_inferior.setter
+    def limite_inferior(self, v: float) -> None:
+        self.data[7] = v
+
+    @property
+    def limite_superior(self) -> Optional[float]:
+        """
+        O limite superior de energia/potência do contrato.
+
+        :return: O limite superior.
+        :rtype: float | None
+        """
+        return self.data[8]
+
+    @limite_superior.setter
+    def limite_superior(self, v: float) -> None:
+        self.data[8] = v
+
+    @property
+    def custo(self) -> Optional[float]:
+        """
+        O custo associado ao contrato.
+
+        :return: O custo.
+        :rtype: float | None
+        """
+        return self.data[9]
+
+    @custo.setter
+    def custo(self, v: float) -> None:
+        self.data[9] = v
+
+    @property
+    def energia_anterior(self) -> Optional[float]:
+        """
+        O valor de energia do contrato antes do início do estudo.
+
+        :return: A energia anterior.
+        :rtype: float | None
+        """
+        return self.data[10]
+
+    @energia_anterior.setter
+    def energia_anterior(self, v: float) -> None:
+        self.data[10] = v
+
+    @property
+    def flag_titulacao(self) -> Optional[int]:
+        """
+        O flag de titulação de inflexibilidade do contrato.
+
+        :return: O flag.
+        :rtype: int | None
+        """
+        return self.data[11]
+
+    @flag_titulacao.setter
+    def flag_titulacao(self, f: int) -> None:
+        self.data[11] = f
+
+    @property
+    def inflexibilidade_titulacao(self) -> Optional[float]:
+        """
+        O valor de inflexibilidade associado à titulação do contrato.
+
+        :return: A inflexibilidade.
+        :rtype: float | None
+        """
+        return self.data[12]
+
+    @inflexibilidade_titulacao.setter
+    def inflexibilidade_titulacao(self, v: float) -> None:
+        self.data[12] = v
+
+
+class CI(_ContratoEnergia):
     """
     Registro que define contratos de importação de energia.
     """
 
-    IDENTIFIER = "CI  "
+    IDENTIFIER = "CI "
     IDENTIFIER_DIGITS = 3
-    LINE = Line(
-        [
-            IntegerField(3, 3),
-            LiteralField(10, 7),
-            IntegerField(5, 18),
-            IntegerField(1, 23),
-            StageDateField(starting_position=25, special_day_character="I"),
-            StageDateField(starting_position=33, special_day_character="F"),
-            IntegerField(1, 41),
-            FloatField(10, 43, 1),
-            FloatField(10, 53, 1),
-            FloatField(10, 63, 1),
-            FloatField(10, 73, 1),
-            IntegerField(1, 85),
-            FloatField(10, 88, 1),
-        ]
-    )
 
 
-class CE(Register):
+class CE(_ContratoEnergia):
     """
     Registro que define contratos de exportação de energia.
     """
 
-    IDENTIFIER = "CE  "
+    IDENTIFIER = "CE "
     IDENTIFIER_DIGITS = 3
-    LINE = Line(
-        [
-            IntegerField(3, 3),
-            LiteralField(10, 7),
-            IntegerField(5, 18),
-            IntegerField(1, 23),
-            StageDateField(starting_position=25, special_day_character="I"),
-            StageDateField(starting_position=33, special_day_character="F"),
-            IntegerField(1, 41),
-            FloatField(10, 43, 1),
-            FloatField(10, 53, 1),
-            FloatField(10, 63, 1),
-            FloatField(10, 73, 1),
-            IntegerField(1, 85),
-            FloatField(10, 88, 1),
-        ]
-    )
 
 
 class MH(Register):

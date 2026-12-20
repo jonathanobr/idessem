@@ -1,3 +1,5 @@
+import io
+
 from idessem.dessem.modelos.entdados import (
     UH,
     SIST,
@@ -1545,6 +1547,57 @@ def test_registro_ci_entdados():
         None,
         None,
     ]
+    assert r.codigo_contrato == 131
+    r.codigo_contrato = 132
+    assert r.codigo_contrato == 132
+    assert r.nome_contrato == "E2POL1-I-F"
+    r.nome_contrato = "TESTE"
+    assert r.nome_contrato == "TESTE"
+    assert r.codigo_submercado_ou_barra == 7057
+    r.codigo_submercado_ou_barra = 1
+    assert r.codigo_submercado_ou_barra == 1
+    assert r.tipo_localizacao == 2
+    r.tipo_localizacao = 1
+    assert r.tipo_localizacao == 1
+    assert r.dia_inicial == "I"
+    r.dia_inicial = 1
+    assert r.dia_inicial == 1
+    assert r.hora_inicial is None
+    r.hora_inicial = 2
+    assert r.hora_inicial == 2
+    assert r.meia_hora_inicial is None
+    r.meia_hora_inicial = 1
+    assert r.meia_hora_inicial == 1
+    assert r.dia_final == "F"
+    r.dia_final = 2
+    assert r.dia_final == 2
+    assert r.hora_final is None
+    r.hora_final = 3
+    assert r.hora_final == 3
+    assert r.meia_hora_final is None
+    r.meia_hora_final = 0
+    assert r.meia_hora_final == 0
+    assert r.flag_rampa is None
+    r.flag_rampa = 1
+    assert r.flag_rampa == 1
+    assert r.limite_inferior == 0
+    r.limite_inferior = 10.0
+    assert r.limite_inferior == 10.0
+    assert r.limite_superior == 1575.0
+    r.limite_superior = 1600.0
+    assert r.limite_superior == 1600.0
+    assert r.custo == 0
+    r.custo = 50.0
+    assert r.custo == 50.0
+    assert r.energia_anterior is None
+    r.energia_anterior = 12.5
+    assert r.energia_anterior == 12.5
+    assert r.flag_titulacao is None
+    r.flag_titulacao = 2
+    assert r.flag_titulacao == 2
+    assert r.inflexibilidade_titulacao is None
+    r.inflexibilidade_titulacao = 31.0
+    assert r.inflexibilidade_titulacao == 31.0
 
 
 def test_registro_ce_entdados():
@@ -1568,6 +1621,11 @@ def test_registro_ce_entdados():
         None,
         None,
     ]
+    assert r.codigo_contrato == 142
+    assert r.nome_contrato == "E3POL4-E-F"
+    assert r.codigo_submercado_ou_barra == 7055
+    assert r.tipo_localizacao == 2
+    assert r.limite_superior == 1575.0
 
 
 def test_registro_mh_entdados():
@@ -1959,6 +2017,8 @@ def test_campos_nao_encontrados_entdados():
     assert d.fe() is None
     assert d.fr() is None
     assert d.fc() is None
+    assert d.ci() is None
+    assert d.ce() is None
     assert d.mh() is None
     assert d.pe is None
 
@@ -2002,6 +2062,8 @@ def test_campos_encontrados_entdados():
     assert d.fe() is not None
     assert d.fr() is not None
     assert d.fc() is not None
+    assert d.ci() is not None
+    assert d.ce() is not None
     assert d.mh() is not None
     assert d.pe is None
 
@@ -2039,3 +2101,55 @@ def test_leitura_escrita_entdados():
     with patch("builtins.open", m_releitura):
         d2 = Entdados.read("./tests/mocks/arquivos/entdados.py")
         assert d1 == d2
+
+
+def test_entdados_ci_ce_roundtrip():
+    conteudo = (
+        "CI  65 TKUTA2-I       12  I       F              31.0     237.0"
+        "      0.00            2         31.\n"
+        "CE 142 E3POL4-E-F  70552  I       F               0.0    1575.0"
+        "       0.0  \n"
+    )
+    d1 = Entdados.read(conteudo)
+    ci = d1.ci(codigo_contrato=65)
+    ce = d1.ce(codigo_contrato=142)
+    assert isinstance(ci, CI)
+    assert ci.flag_titulacao == 2
+    assert ci.inflexibilidade_titulacao == 31.0
+    assert isinstance(ce, CE)
+    assert ce.nome_contrato == "E3POL4-E-F"
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Entdados.read(buf.getvalue())
+    assert d1 == d2
+
+
+def test_entdados_re_familia_4_digitos_roundtrip():
+    conteudo = (
+        "REE    1  1 SUDESTE   \n"
+        "RE 1001  14      21  0 0\n"
+        "LU 1001 14  0 0 F             60.0     212.0\n"
+        "FH 1001 14  0 0 F      1002  1     1.0000000\n"
+        "FT 1001 14  0 0 F      1002        1.0000000\n"
+        "FI 1001 14  0 0 F       FC   N     1.0000000\n"
+        "FE 1001 14  0 0 F      1003        1.0000000\n"
+        "FR 1001   14  0 0 F        1358      1.0000000\n"
+        "FC 1001   14  0 0 F         4       -1.0000000\n"
+    )
+    d1 = Entdados.read(conteudo)
+    assert d1.ree(1) is not None
+    assert d1.re(codigo_restricao=1001) is not None
+    assert d1.lu(codigo_restricao=1001) is not None
+    fh = d1.fh(codigo_restricao=1001)
+    assert isinstance(fh, FH) and fh.codigo_usina == 1002
+    ft = d1.ft(codigo_restricao=1001)
+    assert isinstance(ft, FT) and ft.codigo_usina == 1002
+    assert d1.fi(codigo_restricao=1001) is not None
+    fe = d1.fe(codigo_restricao=1001)
+    assert isinstance(fe, FE) and fe.codigo_contrato == 1003
+    assert d1.fr(codigo_restricao=1001) is not None
+    assert d1.fc(codigo_restricao=1001) is not None
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = Entdados.read(buf.getvalue())
+    assert d1 == d2

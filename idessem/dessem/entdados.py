@@ -1360,6 +1360,62 @@ class Entdados(RegisterFile):
             df=df,
         )
 
+    def ci(
+        self,
+        codigo_contrato: Optional[int] = None,
+        nome_contrato: Optional[str] = None,
+        df: bool = False,
+    ) -> Optional[Union[CI, List[CI], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros que definem contratos de importação
+        de energia no estudo especificado no :class:`Entdados`.
+
+        :param codigo_contrato: código do contrato de importação
+        :type codigo_contrato: int | None
+        :param nome_contrato: nome do contrato de importação
+        :type nome_contrato: str | None
+        :param df: ignorar os filtros e retornar
+            todos os dados de registros como um DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`CI` | list[:class:`CI`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            CI,
+            codigo_contrato=codigo_contrato,
+            nome_contrato=nome_contrato,
+            df=df,
+        )
+
+    def ce(
+        self,
+        codigo_contrato: Optional[int] = None,
+        nome_contrato: Optional[str] = None,
+        df: bool = False,
+    ) -> Optional[Union[CE, List[CE], pd.DataFrame]]:
+        """
+        Obtém um ou mais registros que definem contratos de exportação
+        de energia no estudo especificado no :class:`Entdados`.
+
+        :param codigo_contrato: código do contrato de exportação
+        :type codigo_contrato: int | None
+        :param nome_contrato: nome do contrato de exportação
+        :type nome_contrato: str | None
+        :param df: ignorar os filtros e retornar
+            todos os dados de registros como um DataFrame
+        :type df: bool
+
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`CE` | list[:class:`CE`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            CE,
+            codigo_contrato=codigo_contrato,
+            nome_contrato=nome_contrato,
+            df=df,
+        )
+
     def mh(
         self,
         codigo_usina: Optional[int] = None,
