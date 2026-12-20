@@ -31,6 +31,7 @@ from idessem.dessem.modelos.dessemarq import (
     RegistroIlibs,
     RegistroUch,
     RegistroDessopc,
+    RegistroRmpflx,
 )
 
 from cfinterface.files.registerfile import RegisterFile
@@ -83,6 +84,7 @@ class DessemArq(RegisterFile):
         RegistroIlibs,
         RegistroUch,
         RegistroDessopc,
+        RegistroRmpflx,
     ]
 
     def __init__(self, data: Any = ...) -> None:
@@ -539,6 +541,20 @@ class DessemArq(RegisterFile):
         """
         r = self.data.get_registers_of_type(RegistroDessopc)
         if isinstance(r, RegistroDessopc):
+            return r
+        else:
+            return None
+
+    @property
+    def rmpflx(self) -> Optional[RegistroRmpflx]:
+        """
+        O nome do arquivo com dados de rampas de fluxo.
+
+        :return: Um registro, se existir.
+        :rtype:  :class:`RegistroRmpflx` | None.
+        """
+        r = self.data.get_registers_of_type(RegistroRmpflx)
+        if isinstance(r, RegistroRmpflx):
             return r
         else:
             return None

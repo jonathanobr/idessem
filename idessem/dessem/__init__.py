@@ -7,6 +7,8 @@ from .avl_estatfpha import AvlEstatFpha  # noqa
 from .avl_fpha1 import AvlFpha1  # noqa
 from .avl_fpha2 import AvlFpha2  # noqa
 from .avl_fpha3 import AvlFpha3  # noqa
+from .cotasr11 import CotasR11  # noqa
+from .curvtviag import Curvtviag  # noqa
 from .dadvaz import Dadvaz  # noqa
 from .deflant import Deflant  # noqa
 from .des_log_relato import DesLogRelato  # noqa
@@ -39,7 +41,11 @@ from .pdo_reserva import PdoReserva  # noqa
 from .pdo_sist import PdoSist  # noqa
 from .pdo_somflux import PdoSomFlux  # noqa
 from .pdo_term import PdoTerm  # noqa
+from .ptoper import Ptoper  # noqa
+from .rampas import Rampas  # noqa
 from .renovaveis import Renovaveis  # noqa
 from .respot import Respot  # noqa
+from .respotele import Respotele  # noqa
+from .rmpflx import Rmpflx  # noqa
 from .termdat import Term  # noqa
 from .uch import Uch  # noqa

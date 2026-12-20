@@ -1,3 +1,5 @@
+import io
+
 from idessem.dessem.modelos.dessemarq import (
     RegistroCaso,
     RegistroTitulo,
@@ -31,6 +33,7 @@ from idessem.dessem.modelos.dessemarq import (
     RegistroIlibs,
     RegistroUch,
     RegistroDessopc,
+    RegistroRmpflx,
 )
 from idessem.dessem.dessemarq import DessemArq
 from tests.mocks.mock_open import mock_open
@@ -792,3 +795,16 @@ def test_leitura_escrita_dessemarq():
     with patch("builtins.open", m_releitura):
         d2 = DessemArq.read(ARQ_TESTE)
         assert d1 == d2
+
+
+def test_dessemarq_rmpflx_roundtrip():
+    conteudo = "RMPFLX    RAMPA DE FLUXO                          rmpflx.dat\n"
+    d1 = DessemArq.read(conteudo)
+    reg = d1.rmpflx
+    assert isinstance(reg, RegistroRmpflx)
+    assert reg.descricao == "RAMPA DE FLUXO"
+    assert reg.valor == "rmpflx.dat"
+    buf = io.StringIO()
+    d1.write(buf)
+    d2 = DessemArq.read(buf.getvalue())
+    assert d1 == d2
