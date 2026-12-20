@@ -536,3 +536,323 @@ class HidreletricaVazaoJusanteInfluenciaUsina(Register):
     @fator_impacto.setter
     def fator_impacto(self, c: float) -> None:
         self.data[2] = c
+
+
+class HidreletricaPerdaHidraulicaGrade(Register):
+    """
+    Registro `HIDRELETRICA-PERDA-HIDRAULICA-GRADE` (grade 1D GAM).
+    """
+
+    IDENTIFIER = "HIDRELETRICA-PERDA-HIDRAULICA-GRADE"
+    IDENTIFIER_DIGITS = 35
+    LINE = Line(
+        [
+            IntegerField(),
+            FloatField(size=16, decimal_digits=4),
+            FloatField(size=16, decimal_digits=6),
+        ],
+        delimiter=";",
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina hidrelétrica.
+
+        :return: O código da usina.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def vazao_turbinada(self) -> Optional[float]:
+        """
+        A vazão turbinada na grade.
+
+        :return: A vazão turbinada.
+        :rtype: float | None
+        """
+        return self.data[1]
+
+    @vazao_turbinada.setter
+    def vazao_turbinada(self, q: float) -> None:
+        self.data[1] = q
+
+    @property
+    def perda_hidraulica(self) -> Optional[float]:
+        """
+        A perda hidráulica correspondente.
+
+        :return: A perda hidráulica.
+        :rtype: float | None
+        """
+        return self.data[2]
+
+    @perda_hidraulica.setter
+    def perda_hidraulica(self, p: float) -> None:
+        self.data[2] = p
+
+
+class HidreletricaProdutibilidadeEspecificaGrade(Register):
+    """
+    Registro `HIDRELETRICA-PRODUTIBILIDADE-ESPECIFICA-GRADE` (grade 2D GAM).
+    """
+
+    IDENTIFIER = "HIDRELETRICA-PRODUTIBILIDADE-ESPECIFICA-GRADE"
+    IDENTIFIER_DIGITS = 45
+    LINE = Line(
+        [
+            IntegerField(),
+            FloatField(size=16, decimal_digits=4),
+            FloatField(size=16, decimal_digits=4),
+            FloatField(size=16, decimal_digits=6),
+        ],
+        delimiter=";",
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina hidrelétrica.
+
+        :return: O código da usina.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def altura_queda_liquida(self) -> Optional[float]:
+        """
+        A altura de queda líquida na grade.
+
+        :return: A altura de queda líquida.
+        :rtype: float | None
+        """
+        return self.data[1]
+
+    @altura_queda_liquida.setter
+    def altura_queda_liquida(self, h: float) -> None:
+        self.data[1] = h
+
+    @property
+    def vazao_turbinada(self) -> Optional[float]:
+        """
+        A vazão turbinada na grade.
+
+        :return: A vazão turbinada.
+        :rtype: float | None
+        """
+        return self.data[2]
+
+    @vazao_turbinada.setter
+    def vazao_turbinada(self, q: float) -> None:
+        self.data[2] = q
+
+    @property
+    def produtibilidade_especifica(self) -> Optional[float]:
+        """
+        A produtibilidade específica correspondente.
+
+        :return: A produtibilidade específica.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @produtibilidade_especifica.setter
+    def produtibilidade_especifica(self, r: float) -> None:
+        self.data[3] = r
+
+
+class HidreletricaFphad(Register):
+    """
+    Registro de plano secante `FPHAD` da LIBS.
+    """
+
+    IDENTIFIER = "FPHAD"
+    IDENTIFIER_DIGITS = 5
+    LINE = Line(
+        [
+            IntegerField(),
+            FloatField(size=16, decimal_digits=6),
+            FloatField(size=16, decimal_digits=6),
+            FloatField(size=16, decimal_digits=6),
+            FloatField(size=16, decimal_digits=6),
+        ],
+        delimiter=";",
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina hidrelétrica.
+
+        :return: O código da usina.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def coeficiente_turbinamento(self) -> Optional[float]:
+        """
+        O coeficiente associado à vazão turbinada.
+
+        :return: O coeficiente.
+        :rtype: float | None
+        """
+        return self.data[1]
+
+    @coeficiente_turbinamento.setter
+    def coeficiente_turbinamento(self, v: float) -> None:
+        self.data[1] = v
+
+    @property
+    def coeficiente_volume(self) -> Optional[float]:
+        """
+        O coeficiente associado ao volume armazenado.
+
+        :return: O coeficiente.
+        :rtype: float | None
+        """
+        return self.data[2]
+
+    @coeficiente_volume.setter
+    def coeficiente_volume(self, v: float) -> None:
+        self.data[2] = v
+
+    @property
+    def coeficiente_vertimento(self) -> Optional[float]:
+        """
+        O coeficiente associado ao vertimento.
+
+        :return: O coeficiente.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @coeficiente_vertimento.setter
+    def coeficiente_vertimento(self, v: float) -> None:
+        self.data[3] = v
+
+    @property
+    def termo_independente(self) -> Optional[float]:
+        """
+        O termo independente do plano secante.
+
+        :return: O termo independente.
+        :rtype: float | None
+        """
+        return self.data[4]
+
+    @termo_independente.setter
+    def termo_independente(self, v: float) -> None:
+        self.data[4] = v
+
+
+class VolumeReferencialTipoPadrao(Register):
+    """
+    Registro `VOLUME-REFERENCIAL-TIPO-PADRAO` de `volumes-referencia.csv`.
+    """
+
+    IDENTIFIER = "VOLUME-REFERENCIAL-TIPO-PADRAO"
+    IDENTIFIER_DIGITS = 30
+    LINE = Line([IntegerField()], delimiter=";")
+
+    @property
+    def tipo_padrao(self) -> Optional[int]:
+        """
+        O tipo padrão de volume referencial.
+
+        :return: O tipo padrão.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @tipo_padrao.setter
+    def tipo_padrao(self, t: int) -> None:
+        self.data[0] = t
+
+
+class CadhVolRefPer(Register):
+    """
+    Registro `CADH-VOL-REF-PER` de `volumes-referencia.csv`.
+    """
+
+    IDENTIFIER = "CADH-VOL-REF-PER"
+    IDENTIFIER_DIGITS = 16
+    LINE = Line(
+        [
+            IntegerField(),
+            LiteralField(size=20),
+            LiteralField(size=20),
+            FloatField(size=16, decimal_digits=2),
+        ],
+        delimiter=";",
+    )
+
+    @property
+    def codigo_usina(self) -> Optional[int]:
+        """
+        O código da usina hidrelétrica.
+
+        :return: O código da usina.
+        :rtype: int | None
+        """
+        return self.data[0]
+
+    @codigo_usina.setter
+    def codigo_usina(self, c: int) -> None:
+        self.data[0] = c
+
+    @property
+    def periodo_inicial(self) -> Optional[str]:
+        """
+        O período inicial de vigência.
+
+        :return: O período inicial.
+        :rtype: str | None
+        """
+        return self.data[1]
+
+    @periodo_inicial.setter
+    def periodo_inicial(self, p: str) -> None:
+        self.data[1] = p
+
+    @property
+    def periodo_final(self) -> Optional[str]:
+        """
+        O período final de vigência.
+
+        :return: O período final.
+        :rtype: str | None
+        """
+        return self.data[2]
+
+    @periodo_final.setter
+    def periodo_final(self, p: str) -> None:
+        self.data[2] = p
+
+    @property
+    def volume_referencia(self) -> Optional[float]:
+        """
+        O volume de referência em hm³.
+
+        :return: O volume de referência.
+        :rtype: float | None
+        """
+        return self.data[3]
+
+    @volume_referencia.setter
+    def volume_referencia(self, v: float) -> None:
+        self.data[3] = v

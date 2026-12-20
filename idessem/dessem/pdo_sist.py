@@ -1,4 +1,4 @@
-from idessem.dessem.modelos.pdo_sist import TabelaPdoSist
+from idessem.dessem.modelos.pdo_sist import TabelaPdoSist, TabelaPdoSist12
 from idessem.dessem.modelos.arquivos.arquivocsv import (
     DataEstudo,
     VersaoModelo,
@@ -16,6 +16,10 @@ class PdoSist(ArquivoCSV):
     """
 
     BLOCKS = [VersaoModelo, DataEstudo, TabelaPdoSist]
+    VERSIONS = {
+        "12": [VersaoModelo, DataEstudo, TabelaPdoSist12],
+        "19": [VersaoModelo, DataEstudo, TabelaPdoSist],
+    }
     ENCODING = "iso-8859-1"
 
     @property
@@ -47,4 +51,7 @@ class PdoSist(ArquivoCSV):
         :return: A tabela como um dataframe
         :rtype: pd.DataFrame | None
         """
-        return self._tabela()
+        df = self._tabela()
+        if df is not None and "geracao_renovavel" not in df.columns:
+            df.insert(8, "geracao_renovavel", None)
+        return df

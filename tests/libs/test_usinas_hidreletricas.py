@@ -1,3 +1,5 @@
+import io
+
 from idessem.libs.usinas_hidreletricas import UsinasHidreletricas
 from idessem.libs.modelos.usinas_hidreletricas import (
     HidreletricaCurvaJusante,
@@ -8,6 +10,11 @@ from idessem.libs.modelos.usinas_hidreletricas import (
     HidreletricaVazaoJusanteInfluenciaUsina,
     HidreletricaVazaoJusanteInfluenciaDefluencia,
     HidreletricaVazaoJusanteInfluenciaPosto,
+    HidreletricaPerdaHidraulicaGrade,
+    HidreletricaProdutibilidadeEspecificaGrade,
+    HidreletricaFphad,
+    VolumeReferencialTipoPadrao,
+    CadhVolRefPer,
 )
 from tests.mocks.mock_open import mock_open
 from unittest.mock import MagicMock, patch
@@ -372,3 +379,37 @@ def test_neq_vazaolateral():
             0
         ].codigo_usina_influenciada = 200
         assert arq1 != arq2
+
+
+def test_libs_gam_fphad_volumes_referencia_roundtrip():
+    conteudo = (
+        "HIDRELETRICA-PERDA-HIDRAULICA-GRADE;6;100.0;0.5\n"
+        "HIDRELETRICA-PRODUTIBILIDADE-ESPECIFICA-GRADE;6;110.0;150.0;0.0086\n"
+        "FPHAD;6;0.85;0.002;-0.05;10.0\n"
+        "VOLUME-REFERENCIAL-TIPO-PADRAO;1\n"
+        "CADH-VOL-REF-PER;1;2026/08;2026/08;542.45\n"
+    )
+    u1 = UsinasHidreletricas.read(conteudo)
+
+    perda = u1.perda_hidraulica_grade(codigo_usina=6)
+    assert isinstance(perda, HidreletricaPerdaHidraulicaGrade)
+    assert perda.perda_hidraulica == 0.5
+
+    prod = u1.produtibilidade_especifica_grade(codigo_usina=6)
+    assert isinstance(prod, HidreletricaProdutibilidadeEspecificaGrade)
+    assert prod.produtibilidade_especifica == 0.0086
+
+    fphad = u1.fphad(codigo_usina=6)
+    assert isinstance(fphad, HidreletricaFphad)
+    assert fphad.termo_independente == 10.0
+
+    vt = u1.volume_referencial_tipo_padrao()
+    assert isinstance(vt, VolumeReferencialTipoPadrao) and vt.tipo_padrao == 1
+
+    vp = u1.volume_referencial_periodo(codigo_usina=1)
+    assert isinstance(vp, CadhVolRefPer) and vp.volume_referencia == 542.45
+
+    buf = io.StringIO()
+    u1.write(buf)
+    u2 = UsinasHidreletricas.read(buf.getvalue())
+    assert u1 == u2

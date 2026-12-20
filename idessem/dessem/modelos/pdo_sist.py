@@ -59,3 +59,58 @@ class TabelaPdoSist(TabelaCSV):
         "energia_armazenada",
     ]
     END_PATTERN = ""
+
+
+class TabelaPdoSist12(TabelaCSV):
+    """
+    Bloco com as informações da tabela do arquivo PDO_SIST na versão 12.x
+    (19 colunas, sem `Grenova`).
+    """
+
+    BEGIN_PATTERN = "------;--------;"
+    LINE_MODEL = Line(
+        [
+            IntegerField(size=6),
+            LiteralField(size=8),
+            LiteralField(size=6),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            LiteralField(size=12),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+            FloatField(size=12, decimal_digits=2),
+        ],
+        delimiter=";",
+    )
+    COLUMN_NAMES = [
+        "estagio",
+        "nome_patamar",
+        "nome_submercado",
+        "cmo",
+        "demanda",
+        "perdas",
+        "geracao_pequenas_usinas",
+        "geracao_fixa_barra",
+        "geracao_hidraulica",
+        "geracao_termica",
+        "consumo_elevatorias",
+        "importacao",
+        "exportacao",
+        "corte_carga",
+        "saldo",
+        "recebimento",
+        "geracao_termica_minima",
+        "geracao_termica_maxima",
+        "energia_armazenada",
+    ]
+    END_PATTERN = ""

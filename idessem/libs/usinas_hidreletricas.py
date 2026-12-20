@@ -11,6 +11,11 @@ from idessem.libs.modelos.usinas_hidreletricas import (
     HidreletricaVazaoJusanteInfluenciaDefluencia,
     HidreletricaVazaoJusanteInfluenciaPosto,
     HidreletricaVazaoJusanteInfluenciaUsina,
+    HidreletricaPerdaHidraulicaGrade,
+    HidreletricaProdutibilidadeEspecificaGrade,
+    HidreletricaFphad,
+    VolumeReferencialTipoPadrao,
+    CadhVolRefPer,
 )
 
 
@@ -31,6 +36,11 @@ class UsinasHidreletricas(RegisterFile):
         HidreletricaVazaoJusanteInfluenciaUsina,
         HidreletricaVazaoJusanteInfluenciaDefluencia,
         HidreletricaVazaoJusanteInfluenciaPosto,
+        HidreletricaPerdaHidraulicaGrade,
+        HidreletricaProdutibilidadeEspecificaGrade,
+        HidreletricaFphad,
+        VolumeReferencialTipoPadrao,
+        CadhVolRefPer,
     ]
 
     def __registros_ou_df(
@@ -333,5 +343,136 @@ class UsinasHidreletricas(RegisterFile):
         return self.__registros_ou_df(
             HidreletricaVazaoJusanteInfluenciaUsina,
             codigo_usina_influenciada=codigo_usina_influenciada,
+            df=df,
+        )
+
+    def perda_hidraulica_grade(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[
+        Union[
+            HidreletricaPerdaHidraulicaGrade,
+            List[HidreletricaPerdaHidraulicaGrade],
+            pd.DataFrame,
+        ]
+    ]:
+        """
+        Obtém registros `HIDRELETRICA-PERDA-HIDRAULICA-GRADE`.
+
+        :param codigo_usina: código da usina
+        :type codigo_usina: int | None
+        :param df: retornar como DataFrame
+        :type df: bool
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`HidreletricaPerdaHidraulicaGrade` | list[:class:`HidreletricaPerdaHidraulicaGrade`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            HidreletricaPerdaHidraulicaGrade,
+            codigo_usina=codigo_usina,
+            df=df,
+        )
+
+    def produtibilidade_especifica_grade(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[
+        Union[
+            HidreletricaProdutibilidadeEspecificaGrade,
+            List[HidreletricaProdutibilidadeEspecificaGrade],
+            pd.DataFrame,
+        ]
+    ]:
+        """
+        Obtém registros `HIDRELETRICA-PRODUTIBILIDADE-ESPECIFICA-GRADE`.
+
+        :param codigo_usina: código da usina
+        :type codigo_usina: int | None
+        :param df: retornar como DataFrame
+        :type df: bool
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`HidreletricaProdutibilidadeEspecificaGrade` | list[:class:`HidreletricaProdutibilidadeEspecificaGrade`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            HidreletricaProdutibilidadeEspecificaGrade,
+            codigo_usina=codigo_usina,
+            df=df,
+        )
+
+    def fphad(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[
+        Union[
+            HidreletricaFphad,
+            List[HidreletricaFphad],
+            pd.DataFrame,
+        ]
+    ]:
+        """
+        Obtém registros `FPHAD`.
+
+        :param codigo_usina: código da usina
+        :type codigo_usina: int | None
+        :param df: retornar como DataFrame
+        :type df: bool
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`HidreletricaFphad` | list[:class:`HidreletricaFphad`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            HidreletricaFphad,
+            codigo_usina=codigo_usina,
+            df=df,
+        )
+
+    def volume_referencial_tipo_padrao(
+        self,
+        df: bool = False,
+    ) -> Optional[
+        Union[
+            VolumeReferencialTipoPadrao,
+            List[VolumeReferencialTipoPadrao],
+            pd.DataFrame,
+        ]
+    ]:
+        """
+        Obtém registros `VOLUME-REFERENCIAL-TIPO-PADRAO`.
+
+        :param df: retornar como DataFrame
+        :type df: bool
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`VolumeReferencialTipoPadrao` | list[:class:`VolumeReferencialTipoPadrao`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            VolumeReferencialTipoPadrao,
+            df=df,
+        )
+
+    def volume_referencial_periodo(
+        self,
+        codigo_usina: Optional[int] = None,
+        df: bool = False,
+    ) -> Optional[
+        Union[
+            CadhVolRefPer,
+            List[CadhVolRefPer],
+            pd.DataFrame,
+        ]
+    ]:
+        """
+        Obtém registros `CADH-VOL-REF-PER`.
+
+        :param codigo_usina: código da usina
+        :type codigo_usina: int | None
+        :param df: retornar como DataFrame
+        :type df: bool
+        :return: Um ou mais registros, se existirem.
+        :rtype: :class:`CadhVolRefPer` | list[:class:`CadhVolRefPer`] | :class:`pd.DataFrame` | None
+        """
+        return self.__registros_ou_df(
+            CadhVolRefPer,
+            codigo_usina=codigo_usina,
             df=df,
         )

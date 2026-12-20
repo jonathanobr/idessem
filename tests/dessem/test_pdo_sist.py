@@ -72,3 +72,20 @@ def test_neq_pdo_sist():
         log2 = PdoSist.read(ARQ_TESTE)
         log1.tabela.iloc[0, 0] = -1
         assert log1 != log2
+
+
+def test_pdo_sist_versao_12_sem_grenova():
+    conteudo = (
+        "*  MODELO DESSEM     - VERSAO 12.8 - Junho de 2018 (CPLEX) *\n"
+        "  TE  PMO - JULHO/18 - Data do Caso: 15/07/2018\n"
+        "------;--------;------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;\n"
+        " IPER ;  Pat   ; Sist ;   $/MWH    ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;    MWH     ;\n"
+        "------;--------;------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;\n"
+        "     1; LEVE   ; SE   ;      215.50;    35000.00;     -      ;       10.00;        0.00;    25000.00;     3000.00;       50.00;     4000.00;     2000.00;        0.00;    -1000.00;     1000.00;     2500.00;     8000.00;   110000.00;\n"
+    )
+    log = PdoSist.read(conteudo, version="12")
+    df = log.tabela
+    assert df is not None
+    assert df.at[0, "geracao_renovavel"] is None
+    assert df.at[0, "geracao_hidraulica"] == 25000.00
+    assert df.at[0, "energia_armazenada"] == 110000.00
