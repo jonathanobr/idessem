@@ -1,3 +1,4 @@
+import math
 from typing import IO, Any, List, Optional, TypeVar, Union
 
 import numpy as np
@@ -7,6 +8,9 @@ from cfinterface.storage import StorageType
 
 from idessem.config import MESES_ABREV
 from idessem.dessem.modelos.mlt import RegistroPostoMlt
+
+_INT32_MIN = -(2**31)
+_INT32_MAX = 2**31 - 1
 
 
 class Mlt(RegisterFile):
@@ -39,6 +43,35 @@ class Mlt(RegisterFile):
         df.index.name = "codigo_posto"
         return df
 
+    @staticmethod
+    def __validar_valor_int32(val: Any, codigo_posto: int, mes: str) -> int:
+        if isinstance(val, (bool, np.bool_)) or pd.isna(val):
+            raise ValueError(
+                f"Valor inválido na tabela MLT (posto={codigo_posto}, "
+                f"mês={mes}): {val!r}. Esperado inteiro representável em int32."
+            )
+        if isinstance(val, (int, np.integer)):
+            inteiro = int(val)
+        elif isinstance(val, (float, np.floating)):
+            fval = float(val)
+            if not math.isfinite(fval) or not fval.is_integer():
+                raise ValueError(
+                    f"Valor não inteiro na tabela MLT (posto={codigo_posto}, "
+                    f"mês={mes}): {val!r}. Esperado inteiro representável em int32."
+                )
+            inteiro = int(fval)
+        else:
+            raise ValueError(
+                f"Valor inválido na tabela MLT (posto={codigo_posto}, "
+                f"mês={mes}): {val!r}. Esperado inteiro representável em int32."
+            )
+        if inteiro < _INT32_MIN or inteiro > _INT32_MAX:
+            raise ValueError(
+                f"Valor fora do intervalo int32 na tabela MLT "
+                f"(posto={codigo_posto}, mês={mes}): {inteiro}."
+            )
+        return inteiro
+
     def __atualiza_registros(self) -> None:
         if self.__df is None:
             return
@@ -55,7 +88,7 @@ class Mlt(RegisterFile):
         codigos: List[int] = []
         for idx in self.__df.index:
             if (
-                isinstance(idx, bool)
+                isinstance(idx, (bool, np.bool_))
                 or pd.isna(idx)
                 or not isinstance(idx, (int, np.integer))
             ):
@@ -82,9 +115,17 @@ class Mlt(RegisterFile):
                 "A tabela MLT não pode conter valores nulos nas colunas mensais."
             )
         mapa_posicoes = {codigo: pos for pos, codigo in enumerate(codigos)}
-        for codigo, r in enumerate(registros, start=1):
+        valores_validados: List[List[int]] = []
+        for codigo in range(1, len(registros) + 1):
             linha = self.__df.iloc[mapa_posicoes[codigo]]
-            r.valores = [int(linha[m]) for m in MESES_ABREV]
+            valores_validados.append(
+                [
+                    self.__validar_valor_int32(linha[m], codigo, m)
+                    for m in MESES_ABREV
+                ]
+            )
+        for r, vals in zip(registros, valores_validados):
+            r.valores = vals
 
     def write(self, to: Union[str, IO[Any]], *args: Any, **kwargs: Any) -> None:
         self.__atualiza_registros()
@@ -96,9 +137,12 @@ class Mlt(RegisterFile):
         Obtém a tabela de MLT indexada por `codigo_posto` e colunas mensais.
 
         Na escrita, os registros são associados explicitamente por
-        `codigo_posto` (reordenando quando necessário). Índices duplicados,
-        ausentes, excedentes, inválidos ou com valores mensais nulos
-        levantam `ValueError` sem alterar os registros originais.
+        `codigo_posto` (reordenando quando necessário). Apenas números
+        inteiros representáveis em `int32` (incluindo floats exatos como
+        `12.0`) são aceitos. A validação é atômica: índices duplicados,
+        ausentes, excedentes, inválidos, valores fracionários, não finitos,
+        nulos ou fora do intervalo `int32` levantam `ValueError` antes de
+        alterar qualquer registro.
 
         :return: A tabela como um DataFrame.
         :rtype: pd.DataFrame | None

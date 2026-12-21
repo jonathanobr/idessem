@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from idessem.dessem.mlt import Mlt
+from idessem.dessem.modelos.mlt import RegistroPostoMlt
 
 
 def test_mlt_binary_roundtrip_e_mutacao():
@@ -77,3 +78,64 @@ def test_mlt_rejeita_indice_duplicado_ausente_e_excedente():
     buf = io.BytesIO()
     m.write(buf)
     assert buf.getvalue() == raw
+
+
+def test_mlt_validacao_int32_fracao_infinito_e_atomicidade():
+    raw = struct.pack("<24i", *range(24))
+
+    # Float exato (12.0) deve ser aceito
+    m_ok = Mlt.read(raw)
+    assert m_ok.mlt is not None
+    df_ok = m_ok.mlt.astype(float)
+    df_ok.at[1, "JAN"] = 12.0
+    m_ok.mlt = df_ok
+    buf_ok = io.BytesIO()
+    m_ok.write(buf_ok)
+    m_ok_lido = Mlt.read(buf_ok.getvalue())
+    assert m_ok_lido.mlt is not None
+    assert m_ok_lido.mlt.at[1, "JAN"] == 12
+
+    # Fração, infinitos, overflow e underflow int32 devem levantar ValueError
+    for valor_invalido in (
+        12.75,
+        float("inf"),
+        float("-inf"),
+        2**31,
+        -(2**31) - 1,
+    ):
+        m_err = Mlt.read(raw)
+        assert m_err.mlt is not None
+        df_err = m_err.mlt.astype(float)
+        df_err.at[1, "JAN"] = valor_invalido
+        m_err.mlt = df_err
+        buf_err = io.BytesIO()
+        with pytest.raises(ValueError):
+            m_err.write(buf_err)
+        assert not buf_err.getvalue()
+
+    # Booleanos e tipos não numéricos devem levantar ValueError
+    for valor_invalido_obj in (True, "12"):
+        m_obj = Mlt.read(raw)
+        assert m_obj.mlt is not None
+        df_obj = m_obj.mlt.astype(object)
+        df_obj.at[1, "JAN"] = valor_invalido_obj
+        m_obj.mlt = df_obj
+        buf_obj = io.BytesIO()
+        with pytest.raises(ValueError):
+            m_obj.write(buf_obj)
+        assert not buf_obj.getvalue()
+
+    # Atomicidade: erro no último posto não altera registros anteriores
+    m_atom = Mlt.read(raw)
+    assert m_atom.mlt is not None
+    df_atom = m_atom.mlt.astype(float)
+    df_atom.at[1, "JAN"] = 999.0
+    df_atom.at[2, "DEZ"] = 12.75
+    m_atom.mlt = df_atom
+    buf_atom = io.BytesIO()
+    with pytest.raises(ValueError):
+        m_atom.write(buf_atom)
+    assert not buf_atom.getvalue()
+    regs = list(m_atom.data.of_type(RegistroPostoMlt))
+    assert regs[0].valores[0] == 0
+    assert regs[1].valores[11] == 23
