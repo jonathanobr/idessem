@@ -20,8 +20,9 @@ class PdoSist(ArquivoCSV):
     Na leitura sem `version` explícito, o layout é detectado automaticamente
     pelo número de colunas do cabeçalho da tabela (`19` colunas sem `Grenova`
     seleciona `"12"`; `20` colunas com `Grenova` seleciona `"19"`). Caso uma
-    versão explícita incompatível com o cabeçalho seja informada, é levantado
-    `ValueError`.
+    versão explícita incompatível com o cabeçalho seja informada, ou uma linha
+    de dados apresente quantidade de campos diferente do layout selecionado, é
+    levantado `ValueError`.
     """
 
     BLOCKS = [VersaoModelo, DataEstudo, TabelaPdoSist]

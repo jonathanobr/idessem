@@ -1,6 +1,7 @@
 from datetime import datetime
 from unittest.mock import MagicMock, patch
 
+import pandas as pd
 import pytest
 
 from idessem.dessem.pdo_sist import PdoSist
@@ -112,3 +113,51 @@ def test_pdo_sist_versao_19_e_incompativel():
 
     with pytest.raises(ValueError, match='"19"'):
         PdoSist.read(conteudo_v19, version="12")
+
+
+def test_pdo_sist_validacao_campos_por_linha():
+    cabecalho = (
+        "*  MODELO DESSEM     - VERSAO 12.8 - Junho de 2018 (CPLEX) *\n"
+        "  TE  PMO - JULHO/18 - Data do Caso: 15/07/2018\n"
+        "------;--------;------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;\n"
+        " IPER ;  Pat   ; Sist ;   $/MWH    ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;     MW     ;    MWH     ;\n"
+        "------;--------;------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;\n"
+    )
+    linha_ok = "     1; LEVE   ; SE   ;      215.50;    35000.00;     -      ;       10.00;        0.00;    25000.00;     3000.00;       50.00;     4000.00;     2000.00;        0.00;    -1000.00;     1000.00;     2500.00;     8000.00;   110000.00;\n"
+
+    # Campos vazios internos (espaços e ';;') e campo final vazio
+    campos_espaco = linha_ok.rstrip("\n").split(";")
+    campos_espaco[7] = "            "
+    linha_espaco = ";".join(campos_espaco) + "\n"
+
+    campos_vazio = linha_ok.rstrip("\n").split(";")
+    campos_vazio[7] = ""
+    campos_vazio[18] = ""
+    linha_vazio = ";".join(campos_vazio) + "\n"
+
+    log = PdoSist.read(cabecalho + linha_espaco + linha_vazio)
+    df = log.tabela
+    assert df is not None
+    assert len(df) == 2
+    assert pd.isna(df.at[0, "geracao_fixa_barra"])
+    assert df.at[0, "geracao_hidraulica"] == 25000.00
+    assert df.at[0, "energia_armazenada"] == 110000.00
+    assert pd.isna(df.at[1, "geracao_fixa_barra"])
+    assert df.at[1, "geracao_hidraulica"] == 25000.00
+    assert pd.isna(df.at[1, "energia_armazenada"])
+
+    # Linha curta (campo removido com delimitador) na linha 6
+    campos_curta = linha_ok.rstrip("\n").split(";")
+    del campos_curta[8]
+    linha_curta = ";".join(campos_curta) + "\n"
+    with pytest.raises(ValueError, match=r"Linha 6.*18.*19"):
+        PdoSist.read(cabecalho + linha_curta)
+
+    # Linha curta na 2a linha de dados (linha 7)
+    with pytest.raises(ValueError, match=r"Linha 7.*18.*19"):
+        PdoSist.read(cabecalho + linha_ok + linha_curta)
+
+    # Coluna excedente (20 campos em cabeçalho v12 de 19)
+    linha_excedente = linha_ok.rstrip("\n") + "        0.00;\n"
+    with pytest.raises(ValueError, match=r"Linha 6.*20.*19"):
+        PdoSist.read(cabecalho + linha_excedente)
