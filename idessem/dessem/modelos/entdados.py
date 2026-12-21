@@ -5924,6 +5924,9 @@ class METACJSIST(Register):
     """
     Registro `META-CJSIST` (ou `META CJSIST`) que associa um conjunto
     de usinas a um submercado para metas operativas.
+
+    Na leitura são aceitas as grafias com hífen ou espaço; na escrita o
+    mnemônico é normalizado para `META-CJSIST`.
     """
 
     IDENTIFIER = r"META[- ]CJSIST"
@@ -6061,6 +6064,9 @@ class _MetaOperativa(Register):
 class METARECEB(_MetaOperativa):
     """
     Registro `META-RECEB` (ou `META RECEB`) de metas de recebimento.
+
+    Na leitura são aceitas as grafias com hífen ou espaço; na escrita o
+    mnemônico é normalizado para `META-RECEB`.
     """
 
     IDENTIFIER = r"META[- ]RECEB"
@@ -6091,6 +6097,9 @@ class METARECEB(_MetaOperativa):
 class METAGTER(_MetaOperativa):
     """
     Registro `META-GTER` (ou `META GTER`) de metas de geração térmica.
+
+    Na leitura são aceitas as grafias com hífen ou espaço; na escrita o
+    mnemônico é normalizado para `META-GTER`.
     """
 
     IDENTIFIER = r"META[- ]GTER"

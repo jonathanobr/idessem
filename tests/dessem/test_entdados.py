@@ -2239,3 +2239,44 @@ def test_entdados_novos_registros_pr06_roundtrip():
     d1.write(buf)
     d2 = Entdados.read(buf.getvalue())
     assert d1 == d2
+
+
+def test_entdados_acaltefe_acvazefe_edicao_campos():
+    conteudo = (
+        "META CJSIST     2 NE\n"
+        "META RECEB      2  NE 2     800.00     25.00      3.00\n"
+        "META GTER      15  SE 1     450.00     15.00      4.00\n"
+        "AC  287  ALTEFE        3     45.25\n"
+        "AC  287  VAZEFE        3    565.00\n"
+    )
+    d1 = Entdados.read(conteudo)
+
+    ac_alt = d1.ac(287, modificacao=ACALTEFE)
+    assert isinstance(ac_alt, ACALTEFE)
+    ac_alt.codigo_usina = 288
+    ac_alt.conjunto = 4
+    ac_alt.altura_efetiva = 48.75
+
+    ac_vaz = d1.ac(287, modificacao=ACVAZEFE)
+    assert isinstance(ac_vaz, ACVAZEFE)
+    ac_vaz.codigo_usina = 289
+    ac_vaz.conjunto = 5
+    ac_vaz.vazao_efetiva = 610.50
+
+    buf = io.StringIO()
+    d1.write(buf)
+    saida = buf.getvalue()
+    assert "META-CJSIST" in saida
+    assert "META-RECEB" in saida
+    assert "META-GTER" in saida
+
+    d2 = Entdados.read(saida)
+    ac_alt2 = d2.ac(288, modificacao=ACALTEFE)
+    assert isinstance(ac_alt2, ACALTEFE)
+    assert ac_alt2.conjunto == 4
+    assert ac_alt2.altura_efetiva == 48.75
+
+    ac_vaz2 = d2.ac(289, modificacao=ACVAZEFE)
+    assert isinstance(ac_vaz2, ACVAZEFE)
+    assert ac_vaz2.conjunto == 5
+    assert ac_vaz2.vazao_efetiva == 610.50
