@@ -1,11 +1,14 @@
-from idessem.dessem.modelos.pdo_sist import TabelaPdoSist, TabelaPdoSist12
+from os.path import isfile
+from typing import Any, Optional, Union
+
+import pandas as pd  # type: ignore
+
 from idessem.dessem.modelos.arquivos.arquivocsv import (
+    ArquivoCSV,
     DataEstudo,
     VersaoModelo,
-    ArquivoCSV,
 )
-import pandas as pd  # type: ignore
-from typing import Optional
+from idessem.dessem.modelos.pdo_sist import TabelaPdoSist, TabelaPdoSist12
 
 
 class PdoSist(ArquivoCSV):
@@ -13,6 +16,12 @@ class PdoSist(ArquivoCSV):
     Armazena os dados das saídas referentes aos submercados.
 
     Essa classe lida com as informações de saída fornecidas pelo arquivo PDO_SIST.
+
+    Na leitura sem `version` explícito, o layout é detectado automaticamente
+    pelo número de colunas do cabeçalho da tabela (`19` colunas sem `Grenova`
+    seleciona `"12"`; `20` colunas com `Grenova` seleciona `"19"`). Caso uma
+    versão explícita incompatível com o cabeçalho seja informada, é levantado
+    `ValueError`.
     """
 
     BLOCKS = [VersaoModelo, DataEstudo, TabelaPdoSist]
@@ -21,6 +30,49 @@ class PdoSist(ArquivoCSV):
         "19": [VersaoModelo, DataEstudo, TabelaPdoSist],
     }
     ENCODING = "iso-8859-1"
+
+    @classmethod
+    def __detecta_versao(cls, content: Union[str, bytes]) -> Optional[str]:
+        def _inferir_de_linhas(linhas: Any) -> Optional[str]:
+            for linha in linhas:
+                if TabelaPdoSist.BEGIN_PATTERN in linha:
+                    n_cols = len([c for c in linha.strip().split(";") if c])
+                    if n_cols == len(TabelaPdoSist12.COLUMN_NAMES):
+                        return "12"
+                    if n_cols == len(TabelaPdoSist.COLUMN_NAMES):
+                        return "19"
+                    return None
+            return None
+
+        if isinstance(content, bytes):
+            texto = content.decode(cls.ENCODING, errors="ignore")
+            return _inferir_de_linhas(texto.splitlines())
+        try:
+            eh_arquivo = (
+                "\n" not in content and "\r" not in content and isfile(content)
+            )
+        except (OSError, ValueError):
+            eh_arquivo = False
+        if eh_arquivo:
+            with open(
+                content, "r", encoding=cls.ENCODING, errors="ignore"
+            ) as fp:
+                return _inferir_de_linhas(fp)
+        return _inferir_de_linhas(content.splitlines())
+
+    @classmethod
+    def read(
+        cls,
+        content: Union[str, bytes],
+        *args: Any,
+        version: Optional[str] = None,
+        **kwargs: Any,
+    ) -> "PdoSist":
+        if version is None:
+            version = cls.__detecta_versao(content)
+        arq = super().read(content, *args, version=version, **kwargs)
+        assert isinstance(arq, PdoSist)
+        return arq
 
     @property
     def tabela(self) -> Optional[pd.DataFrame]:

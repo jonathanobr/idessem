@@ -1,9 +1,11 @@
-from idessem.dessem.pdo_sist import PdoSist
 from datetime import datetime
-from tests.mocks.mock_open import mock_open
 from unittest.mock import MagicMock, patch
 
+import pytest
+
+from idessem.dessem.pdo_sist import PdoSist
 from tests.mocks.arquivos.pdo_sist import MockPdoSist
+from tests.mocks.mock_open import mock_open
 
 ARQ_TESTE = "./tests/__init__.py"
 
@@ -83,9 +85,30 @@ def test_pdo_sist_versao_12_sem_grenova():
         "------;--------;------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;------------;\n"
         "     1; LEVE   ; SE   ;      215.50;    35000.00;     -      ;       10.00;        0.00;    25000.00;     3000.00;       50.00;     4000.00;     2000.00;        0.00;    -1000.00;     1000.00;     2500.00;     8000.00;   110000.00;\n"
     )
-    log = PdoSist.read(conteudo, version="12")
-    df = log.tabela
-    assert df is not None
-    assert df.at[0, "geracao_renovavel"] is None
-    assert df.at[0, "geracao_hidraulica"] == 25000.00
-    assert df.at[0, "energia_armazenada"] == 110000.00
+    # Detecção automática pelo cabeçalho (sem version explícito)
+    for opcoes in [{}, {"version": "12"}]:
+        log = PdoSist.read(conteudo, **opcoes)
+        df = log.tabela
+        assert df is not None
+        assert df.at[0, "geracao_renovavel"] is None
+        assert df.at[0, "geracao_hidraulica"] == 25000.00
+        assert df.at[0, "geracao_termica"] == 3000.00
+        assert df.at[0, "energia_armazenada"] == 110000.00
+
+    # Versão explícita incompatível com arquivo v12
+    with pytest.raises(ValueError, match='"12"'):
+        PdoSist.read(conteudo, version="19")
+
+
+def test_pdo_sist_versao_19_e_incompativel():
+    conteudo_v19 = "".join(MockPdoSist)
+    for opcoes in [{}, {"version": "19"}]:
+        log = PdoSist.read(conteudo_v19, **opcoes)
+        df = log.tabela
+        assert df is not None
+        assert df.at[0, "geracao_renovavel"] == 5006.00
+        assert df.at[0, "geracao_hidraulica"] == 27152.97
+        assert df.at[0, "energia_armazenada"] == 122020.78
+
+    with pytest.raises(ValueError, match='"19"'):
+        PdoSist.read(conteudo_v19, version="12")
